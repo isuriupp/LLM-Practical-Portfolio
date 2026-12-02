@@ -10,6 +10,10 @@ Part A builds a calculator agent that opens Windows Calculator and types the cal
 
 Part B gives the agent memory. It remembers the current conversation (short-term memory), saves facts about the user in a SQLite database so they are still there after the program is restarted (long-term memory), and keeps the tool calls for the current question in a working memory.
 
+Part C turns it into a RAG-powered university agent. A third tool searches the university handbook with the RAG pipeline built in Lab 05, so the agent can answer questions about degree programmes and modules, as well as calculate and remember the user.
+
+Part D adds two Google Calendar tools, so the agent can check the user's schedule and create new events (after the user confirms them).
+
 ## 2. Part A - Calculator and Multi-Tool AI Agents
 
 ### 2.1 Calculator Agent
@@ -112,7 +116,110 @@ For every message the agent does three steps:
 
 **Comparison mode:** `python memory_agent.py --no-memory` runs the same agent with only the calculator tool, no SQLite and no conversation history. This reproduces the "conversation without memory" from the lab sheet.
 
-## 4. Technologies Used
+## 4. Part C - RAG-Powered AI Agent
+
+File: [notebooks/rag_agent.py](./notebooks/rag_agent.py)
+
+As the lab sheet asks, the agent has three tools, and the RAG search uses the RAG pipeline built in Lab 05:
+
+| Tool | Function name | Functionality | Code |
+|---|---|---|---|
+| Calculator | `calculator` | Performs mathematical calculations. | Imported from Part B |
+| Memory Search | `search_student_memory` | Retrieves previously stored user information. | Imported from Part B |
+| RAG Search | `search_university_knowledge` | Retrieves relevant information from the university handbook. | New, uses Lab 05 |
+
+The knowledge base is the NSBM Faculty of Computing **Computing Awards Handbook** (`Lab-05-RAG-Pipeline/data/handbook.pdf`, 20 pages, 39 chunks). It is the same file as `data/Handbook.pdf` in this lab.
+
+### 4.1 How the RAG Search Tool Works
+
+1. **"my degree" uses long-term memory.** If the question says "my degree", "my course" or "my modules", the tool reads the user's course from the SQLite memory and adds it to the question, for example "How many years is my degree (Computer Science)?". If no course is saved, the tool does not search and tells the agent to ask the user which degree they study.
+2. **Dense vector search (Lab 05).** The question is embedded with `qwen3-embedding:0.6b` and the 10 most similar chunks are taken from the Lab 05 ChromaDB index.
+3. **Cross-encoder reranking (Lab 05).** `cross-encoder/ms-marco-MiniLM-L-6-v2` scores each chunk against the question and the best 4 are kept (`_retrieve_and_rerank` from `rag_pipeline.py`).
+4. **Relevance threshold (Lab 05).** Chunks with a reranking score below `-2.5` (`RERANK_SCORE_THRESHOLD`) are removed. If none are left, the tool returns *"No relevant information found in the university handbook. Tell the user the handbook does not contain this. Never guess."*
+5. **Passages with sources.** The remaining chunks are returned as `[Source N] handbook.pdf, page P` followed by the text, and the agent's LLM writes the answer with page numbers.
+
+The Lab 05 code is **imported, not copied**: `rag_agent.py` adds `Lab-05-RAG-Pipeline/notebooks` to the Python path and imports `ingest.py` and `rag_pipeline.py`. The calculator, memory search and fact saving are imported from `memory_agent.py` (Part B). At start-up, `ingest_local_pdfs()` from Lab 05 checks that the handbook is indexed.
+
+**Memory** works the same way as in Part B, and the agent uses the same SQLite file, so it also remembers what the user told the Part B agent. The short-term memory only keeps the questions and answers, not the handbook passages, so the conversation stays short. The LLM is run with `num_ctx=8192` to leave room for 4 passages and the conversation.
+
+**Example run** (the lab sheet question):
+
+```text
+You: what are the main subject in Computer science degree program
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_university_knowledge
+[TOOL ARGUMENTS] {'question': 'main subject in Computer science degree program'}
+
+[EXECUTING] Searching university knowledge for: 'main subject in Computer science degree program' ...
+[RETRIEVED] 4 passage(s) after reranking:
+  [Source 1] handbook.pdf, page 12 (relevance score 2.74)
+  [Source 2] handbook.pdf, page 4 (relevance score -0.65)
+  [Source 3] handbook.pdf, page 2 (relevance score -1.35)
+  [Source 4] handbook.pdf, page 6 (relevance score -2.28)
+[TOOL RESULT] Found these passages in the university handbook. Answer only from them and give the page numbers. ... (3856 characters sent to the LLM)
+```
+
+In the lab sheet's own run, the question was saved as a memory (`[SAVED] Programming and software development`). Here it is not, because questions are never saved as facts (Part B).
+
+### 4.2 Design Decisions
+
+Each decision below was tested with the 12 Lab 05 evaluation questions (results in section 9.6):
+
+| Decision | Options tested | Result |
+|---|---|---|
+| What the RAG tool returns | (P) the passages, (G) an answer written by Lab 05's grounded generation, (C) the full Lab 05 Corrective RAG answer | **P** was the most accurate and the fastest. With G and C, the agent LLM had to pass on an answer it had not written and it often failed (it wrote the tool call as text, or said the tool returned an error). |
+| What is searched | The agent's own short search words vs. the user's full question | Telling the tool to take **the full question word for word** raised fact recall from 57.1% to 79.2% and found the right page for 8/8 questions (5/8 before). |
+| Where the "Error" rule is | System prompt vs. only in the tool result when a tool fails | With *"If a tool result starts with "Error"..."* in the system prompt, the LLM answered the Dean question with the text `Error: search_university_knowledge` instead of calling the tool. Adding the rule **only to failed tool results** fixed this. |
+| How "my degree" is understood | Prompt rule (look up the course with `search_student_memory` first) vs. the tool reads the course from SQLite | `llama3.2:3b` did not call the memory tool before searching (0/3), so the course is added **in code**. |
+
+## 5. Part D - Build with More Tools: Google Calendar
+
+Files: [notebooks/google_calendar.py](./notebooks/google_calendar.py) (Google Auth and the Calendar API) and [notebooks/calendar_agent.py](./notebooks/calendar_agent.py) (the agent)
+
+The Part C agent gets the two tools asked for in the lab sheet, so it now has five:
+
+| Tool | Function name | Functionality |
+|---|---|---|
+| Calculator | `calculator` | Performs mathematical calculations (Part B). |
+| Memory Search | `search_student_memory` | Retrieves previously stored user information (Part B). |
+| RAG Search | `search_university_knowledge` | Retrieves information from the university handbook (Part C). |
+| **Check Schedule** | `check_schedule` | Lists the events in Google Calendar for a day. Uses today if no day is given. |
+| **Create Event** | `create_calendar_event` | Creates a new Google Calendar event after the user confirms it. |
+
+### 5.1 Google Auth Setup
+
+The lab sheet asks for an API key, but a Google API key can only read public data. Reading and creating events in a private calendar needs **OAuth 2.0**, where the user signs in with their Google account and allows the program to use their calendar. The setup in Google Cloud Console was:
+
+1. Create a Google Cloud project and enable the **Google Calendar API**.
+2. Configure the **OAuth consent screen** (testing mode) and add my Google account as a test user.
+3. Create an **OAuth client ID** of type *Desktop app* and download the JSON file.
+4. Save it as `Lab-06-AI-Agents/credentials/credentials.json`.
+5. Run `python google_calendar.py`. The browser opens to sign in, and the token is saved in `credentials/token.json`, so the next runs do not need a new sign-in.
+
+- The program only asks for the `calendar.events` permission (read and create events), not full control of the calendar.
+- The whole `credentials/` folder is in `.gitignore`, so the client secret and the token are never uploaded to GitHub.
+- The access token lasts about an hour and is refreshed automatically. While the app is in testing mode, Google ends the sign-in after 7 days, and the program then opens the browser to sign in again.
+
+### 5.2 How the Calendar Tools Work
+
+1. **Python works out dates and times, not the LLM.** The LLM only copies the user's words into the tool (`'today'`, `'Thursday'`, `'2026-12-03'`, `'3am'`). `parse_date()` and `parse_time()` turn them into real dates and times in the `Asia/Colombo` time zone. The system prompt also gives the LLM today's date and time.
+2. **Details must come from the user.** The tool checks that the user's last messages really contain a date and a time. If not, it does not create anything and returns *"Missing information: ... Ask the user for the start time."* This stops the LLM from inventing a time.
+3. **Unfinished events are remembered.** When an event is missing a detail, the details the user already gave (for example the title) are kept in `pending_event` and used when the user answers, because the small LLM often left them out of its second tool call. `pending_event` is cleared when the event is created or cancelled.
+4. **Checks before creating.** The end time must be after the start time, the event cannot be in the past, and events at the same time are shown as a warning.
+5. **The user confirms.** The event details are shown and the event is only created if the user types `yes` (output from the fake-calendar test in section 9.8):
+
+```text
+[CONFIRM] New Google Calendar event:
+  Title: Study group meeting
+  Date:  Thursday, 03 December 2026
+  Time:  03:00-03:30 (Asia/Colombo)
+  Warning: overlaps with 03:00-03:30 Team meeting
+  Create this event? (yes/no):
+```
+
+## 6. Technologies Used
 
 | Component | Technology |
 |---|---|
@@ -123,20 +230,33 @@ For every message the agent does three steps:
 | System information | psutil, platform |
 | Memory storage | SQLite (`sqlite3`, part of Python) |
 | Safe calculator | Python `ast` module |
+| Vector database (Part C, from Lab 05) | ChromaDB (`langchain-chroma`) |
+| Embedding model (Part C, from Lab 05) | Ollama - `qwen3-embedding:0.6b` |
+| Reranker (Part C, from Lab 05) | `cross-encoder/ms-marco-MiniLM-L-6-v2` (`sentence-transformers`) |
+| PDF loading (Part C, from Lab 05) | PyMuPDF, LangChain text splitters |
+| Calendar (Part D) | Google Calendar API v3 (`google-api-python-client`) |
+| Authentication (Part D) | Google OAuth 2.0 (`google-auth-oauthlib`) |
+| Time zone (Part D) | `zoneinfo` + `tzdata` (`Asia/Colombo`) |
 
-## 5. Project Structure
+## 7. Project Structure
 
 ```text
 Lab-06-AI-Agents/
 ├── README.md
+├── credentials/                      # not uploaded (.gitignore)
+│   ├── credentials.json              # Part D - OAuth client from Google Cloud Console
+│   └── token.json                    # Part D - saved after the first sign-in
 ├── data/
-│   └── Handbook.pdf                  # PDF found by the File Search test
+│   └── Handbook.pdf                  # PDF found by the File Search test (same file as Lab 05's handbook.pdf)
 ├── memory/                           # created at runtime, not uploaded (.gitignore)
-│   └── agent_memory.db               # Part B - long-term SQLite memory
+│   └── agent_memory.db               # Part B/C - long-term SQLite memory
 ├── notebooks/
 │   ├── calculator_agent.py           # Part A - Calculator Agent
 │   ├── multi_tool_agent.py           # Part A - Exercise: Multi-Tool Agent
 │   ├── memory_agent.py               # Part B - AI Agent with Memory
+│   ├── rag_agent.py                  # Part C - RAG-powered AI Agent
+│   ├── google_calendar.py            # Part D - Google Auth + Calendar API
+│   ├── calendar_agent.py             # Part D - Agent with Google Calendar tools
 │   └── requirements.txt
 ├── screenshots/
 │   ├── 01-part-a-calculator-result.png
@@ -145,9 +265,20 @@ Lab-06-AI-Agents/
 └── test.txt                          # created by the File Creation test
 ```
 
-## 6. Setup Instructions
+Part C also uses these Lab 05 files (they are imported, not copied):
 
-### 6.1 Check the Ollama Model
+```text
+Lab-05-RAG-Pipeline/
+├── data/handbook.pdf                 # the university knowledge base
+├── chroma_db/                        # ChromaDB index (built by ingest.py, not uploaded)
+└── notebooks/
+    ├── ingest.py                     # PDF -> chunks -> ChromaDB
+    └── rag_pipeline.py               # dense search + cross-encoder reranking
+```
+
+## 8. Setup Instructions
+
+### 8.1 Check the Ollama Model
 
 ```powershell
 ollama list
@@ -161,14 +292,14 @@ llama3.2:3b             a80c4f17acd5    2.0 GB    4 weeks ago
 
 If `llama3.2:3b` is missing, download it with `ollama pull llama3.2:3b`.
 
-### 6.2 Install the Libraries
+### 8.2 Install the Libraries
 
 ```powershell
 cd Lab-06-AI-Agents\notebooks
 pip install -r requirements.txt
 ```
 
-### 6.3 Run the Agents
+### 8.3 Run the Agents
 
 **Calculator Agent**
 
@@ -189,13 +320,28 @@ python memory_agent.py               # with memory
 python memory_agent.py --no-memory   # without memory, for comparison
 ```
 
+**RAG-Powered Agent**
+
+```powershell
+python rag_agent.py
+```
+
+The RAG agent needs both Ollama models (`llama3.2:3b` and `qwen3-embedding:0.6b`). It takes about 20 seconds to start because it loads the Lab 05 pipeline and the cross-encoder. If the Lab 05 ChromaDB index does not exist yet, it is built automatically from `Lab-05-RAG-Pipeline/data/handbook.pdf` at start-up.
+
+**Google Calendar Agent** (after the Google Auth setup in section 5.1)
+
+```powershell
+python google_calendar.py    # first time: sign in with Google, then shows today's schedule
+python calendar_agent.py
+```
+
 Type a question after `You:` and type `exit` to close the program. Do not use the keyboard or mouse while the agent is typing into Calculator or Notepad.
 
 To make the memory agent forget everything, close it and delete the `memory` folder.
 
-## 7. Results and Evidence
+## 9. Results and Evidence
 
-### 7.1 Calculator Agent
+### 9.1 Calculator Agent
 
 ```text
 CALCULATOR AGENT
@@ -228,7 +374,7 @@ Agent: The result of 25 x 4 is 100.
 
 *Figure 1: The agent opened Windows Calculator and entered 7*4 automatically.*
 
-### 7.2 Multi-Tool Agent - Testing All the Tools
+### 9.2 Multi-Tool Agent - Testing All the Tools
 
 The lab sheet uses the folder `D:\MSC AI`. This laptop does not have a `D:` drive, so the Lab 06 folder was used instead:
 `C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents` (written as `<Lab 06 folder>` below).
@@ -309,7 +455,7 @@ You: Create a file called test.txt in C:\Users\user\yr3\assingments\LLM-Practica
 Agent: What would you like to do next?
 ```
 
-### 7.3 Error Handling Tests
+### 9.3 Error Handling Tests
 
 Both programs were also tested with inputs that could cause errors. Neither program crashed (both ended with exit code 0), and every problem was reported to the user.
 
@@ -340,7 +486,7 @@ Agent: The file test.txt already exists in the specified location. The action fa
 
 *Figure 3: Test 3 - the agent opened a new Notepad tab and typed "Hello Students".*
 
-### 7.4 Memory Agent - Without Memory and With Memory
+### 9.4 Memory Agent - Without Memory and With Memory
 
 The lab sheet conversation was tested with both modes of `memory_agent.py`.
 
@@ -565,7 +711,7 @@ Agent: Hi Thilini! I remember that your name is Thilini. Is there anything else 
 
 In the lab sheet's own output, "Hi Im Thilini" gave `[MEMORY] No new information to save.` and `No matching memories found.` This agent recognises "Im <Name>", so the name was saved and found.
 
-### 7.5 Memory Agent - Repeated Tests
+### 9.5 Memory Agent - Repeated Tests
 
 Because single runs can be lucky, the agent was tested with the same checks for 6 different names (Alex, Thilini, Sam, Kasun, Maya, Nimal):
 
@@ -593,9 +739,323 @@ The first version of the prompt only passed 25 of 36 checks, so the prompt was i
 
 The final version was then tested with 6 new names it had not been tuned on (Nadeesha, John, Priya, Ravi, Emma, Dilshan) and also passed **48/48**.
 
-## 8. Observations
+### 9.6 RAG Agent - Lab 05 Evaluation Questions
 
-### 8.1 Part A - Calculator and Multi-Tool Agents
+The RAG agent was tested with the 12 questions from Lab 05 ([eval_dataset.json](../Lab-05-RAG-Pipeline/evaluation/eval_dataset.json)): 8 that the handbook can answer and 4 that it cannot (tuition fee, hostel, 2027 exam dates, the Dean's name and room). Each question was asked in a new conversation and scored with the Lab 05 functions from `evaluate.py`:
+
+- **Fact recall:** how many of the expected keywords are in the agent's final answer.
+- **Correct page found:** at least one retrieved passage is from a page that contains the answer.
+- **Abstention:** for the 4 unanswerable questions, the agent says the handbook does not contain the answer. The Lab 05 phrase list was extended with a few more phrasings the agent used, such as "couldn't find" and "not explicitly stated".
+
+**How the agent improved:**
+
+| Version | Fact recall (8) | Correct page (8) | Abstention (4) | Avg time |
+|---|---|---|---|---|
+| P - passages, searched with the agent's short search words | 57.1% | 5/8 | 4/4 | 10.6 s |
+| G - Lab 05 grounded answer as the tool result | 47.9% | 6/8 | 3/4 | 23.0 s |
+| C - Lab 05 Corrective RAG answer as the tool result | 43.8% | 6/8 | 3/4 | 42.9 s |
+| P + search with the user's full question | 79.2% | 8/8 | 3/4 | 5.6 s |
+| + "Error" rule moved out of the system prompt | 83.3% | 8/8 | 4/4 | 10.3 s |
+| **Final** (+ "my degree" from memory, calculator hint in the tool result) | **86.5%** | **8/8** | **4/4** | 10.7 s |
+
+G and C also gave 2 wrong "not found" answers for answerable questions. The times depend on how busy the laptop was, so they are only a rough guide.
+
+**Compared with Lab 05** (Lab 05 numbers from the Lab 05 README):
+
+| Metric | Lab 05 Naive RAG | Lab 05 Corrective RAG | **Lab 06 RAG agent** |
+|---|---|---|---|
+| Fact recall (8 answerable) | 68.76% | 67.71% | **86.46%** |
+| Correct page found (8 answerable) | 87.50% | 100% | **100%** |
+| Abstention accuracy (4 unanswerable) | 100% | 100% | **100%** |
+| Average time per question | 10.23 s | 25.97 s | 10.7 s |
+
+The agent used the RAG tool for all 12 questions. With only 8 answerable questions, one changed answer moves fact recall by 12.5 points, so this is a small test. Remaining problems:
+
+- **Q06 (Year 4 Core modules in Computer Science):** 3 of the 4 Core modules were listed, but `CS408.3 Embedded Systems` (Elective) was listed instead of `CS403.3 Artificial Intelligence` (Core). Page 14 was retrieved and the whole Year 4 table was in one passage, but in the PDF text the table is flattened into one line (`CS403.3 Artificial Intelligence 3 Core CS408.3 Embedded Systems 3 Elective ...`), and the small model mixed up two neighbouring rows.
+- **Q10 (hostel):** the agent said the fee is not in the handbook, but it also said *"NSBM provides on-campus student hostel accommodation"*, which the handbook does not say. (An earlier run said the opposite.) The abstention check counts this answer as correct, but part of it is unsupported.
+- **Q03 (Multimedia internship):** the answer "90 days long" is correct but scores 50% because the keyword is written `90-day` (the same scoring problem as in Lab 05).
+
+### 9.7 RAG Agent - Conversation and Tool-Order Tests
+
+**Session 1** (new memory database):
+
+```text
+You: what are the main subject in Computer science degree program
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_university_knowledge
+[TOOL ARGUMENTS] {'question': 'main subject in Computer science degree program'}
+
+[EXECUTING] Searching university knowledge for: 'main subject in Computer science degree program' ...
+[RETRIEVED] 4 passage(s) after reranking:
+  [Source 1] handbook.pdf, page 12 (relevance score 2.74)
+  [Source 2] handbook.pdf, page 4 (relevance score -0.65)
+  [Source 3] handbook.pdf, page 2 (relevance score -1.35)
+  [Source 4] handbook.pdf, page 6 (relevance score -2.28)
+[TOOL RESULT] Found these passages in the university handbook. Answer only from them and give the page numbers. If the question also needs a calculation, use the calculator next with the numbers from these passages: [Source 1] handbook.pdf, page 12 COMPUTING AWARDS HANDBOOK NSBM|Faculty of Computing Bachelor of Science (Honours) in Computer Science BSc (Honours) in Computer Science Program at NSBM Facul ... (3856 characters sent to the LLM)
+
+[SHORT-TERM MEMORY] Conversation updated (2 messages).
+
+Agent: Based on the university handbook, the main subjects in the Computer Science degree program are:
+
+1. Computer Science (BSc (Honours) in Computer Science)
+2. Computer Networks (BSc (Honours) in Computer Networks)
+3. Multimedia (BSc in Multimedia)
+
+These programs cover a broad range of topics, including:
+
+* Computer Science: theory and practice of computer science, including algorithms, data structures, software engineering, and computer systems.
+* Computer Networks: design, implementation, and management of computer networks, including network protocols, network security, and network architecture.
+* Multimedia: creation, development, and application of multimedia systems, including multimedia programming, multimedia databases, and multimedia communication.
+
+The programs also include compulsory industry training and an individual award project in the fourth year, which provides students with hands-on experience and the opportunity to apply their knowledge and skills in a real-world setting.
+
+You: My name is Alex and I am studying Computer Science
+
+[MEMORY] Saved to SQLite: The user's name is Alex. | Saved to SQLite: The user is studying Computer Science.
+
+[TOOL SELECTED] search_student_memory
+[TOOL ARGUMENTS] {'query': 'all'}
+[TOOL RESULT] Found these facts about the user. Use all of them in your answer:
+- The user's name is Alex.
+- The user is studying Computer Science.
+
+[SHORT-TERM MEMORY] Conversation updated (4 messages).
+
+Agent: Hello Alex! It's great to know that you're studying Computer Science. I'm here to help you with any questions or concerns you may have. How can I assist you today?
+
+You: How many years is my degree?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_university_knowledge
+[TOOL ARGUMENTS] {'question': 'How many years is the Computer Science degree?'}
+
+[EXECUTING] Searching university knowledge for: 'How many years is the Computer Science degree?' ...
+[RETRIEVED] 4 passage(s) after reranking:
+  [Source 1] handbook.pdf, page 12 (relevance score 3.64)
+  [Source 2] handbook.pdf, page 15 (relevance score 2.10)
+  [Source 3] handbook.pdf, page 15 (relevance score 1.20)
+  [Source 4] handbook.pdf, page 12 (relevance score 0.79)
+[TOOL RESULT] Found these passages in the university handbook. ... (3645 characters sent to the LLM)
+
+[SHORT-TERM MEMORY] Conversation updated (6 messages).
+
+Agent: According to the university handbook, the Computer Science degree program is 4 years long.
+
+You: Does the internship module count towards the GPA?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_university_knowledge
+[TOOL ARGUMENTS] {'question': 'Does the internship module count towards the GPA?'}
+
+[EXECUTING] Searching university knowledge for: 'Does the internship module count towards the GPA?' ...
+[RETRIEVED] 4 passage(s) after reranking:
+  [Source 1] handbook.pdf, page 17 (relevance score -0.83)
+  [Source 2] handbook.pdf, page 14 (relevance score -0.93)
+  [Source 3] handbook.pdf, page 8 (relevance score -1.37)
+  [Source 4] handbook.pdf, page 11 (relevance score -2.33)
+[TOOL RESULT] Found these passages in the university handbook. ... (4261 characters sent to the LLM)
+
+[SHORT-TERM MEMORY] Conversation updated (8 messages).
+
+Agent: According to the university handbook, the internship module does not contribute to the GPA calculation for the determination of the Award classification, but it contributes to the credit requirement at Level 3.
+
+You: What is the monthly hostel fee?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_university_knowledge
+[TOOL ARGUMENTS] {'question': 'monthly hostel fee'}
+
+[EXECUTING] Searching university knowledge for: 'monthly hostel fee' ...
+[RETRIEVED] No relevant passages.
+[TOOL RESULT] No relevant information found in the university handbook. Tell the user the handbook does not contain this. Never guess.
+
+[SHORT-TERM MEMORY] Conversation updated (10 messages).
+
+Agent: I couldn't find the information on the monthly hostel fee in the university handbook. You may want to check with the university's administration or student affairs department for the most up-to-date and accurate information.
+
+You: Calculate 25 x 4
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] calculator
+[TOOL ARGUMENTS] {'expression': '25*4'}
+[TOOL RESULT] 25*4 = 100
+
+[SHORT-TERM MEMORY] Conversation updated (12 messages).
+
+Agent: The result of the calculation is 100.
+```
+
+- "How many years is my degree?" used the **short-term memory**: the LLM replaced "my degree" with "the Computer Science degree" from the earlier message.
+- The answer to the lab sheet question lists degree programmes rather than subjects, and the topic lists (algorithms, network protocols, ...) come from the LLM, not from the retrieved passages.
+
+**Session 2** (the program was restarted, so only the SQLite memory was kept):
+
+```text
+You: What is my name?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_student_memory
+[TOOL ARGUMENTS] {'query': 'name'}
+[TOOL RESULT] Found these facts about the user. Use all of them in your answer:
+- The user's name is Alex.
+
+[SHORT-TERM MEMORY] Conversation updated (2 messages).
+
+Agent: Hello Alex! I'm glad I could recall your name correctly. I don't have any other information about you, but feel free to share if you'd like to tell me something about yourself. I'm all ears!
+```
+
+**"my degree" when no course is saved** (new memory database):
+
+```text
+You: How many years is my degree?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_university_knowledge
+[TOOL ARGUMENTS] {'question': 'How many years is my degree?'}
+
+[MEMORY USED] The user's course is not saved in long-term memory.
+[TOOL RESULT] The user's course is not saved in memory, so the handbook cannot be searched for it. Ask the user which degree programme they are studying.
+
+[SHORT-TERM MEMORY] Conversation updated (2 messages).
+
+Agent: I'm not sure which degree programme you're studying. Could you please tell me which degree programme you're enrolled in? I'll do my best to provide the correct information about the duration of your degree.
+```
+
+**Tool-order tests.** These tests used a memory database where the user's course (Computer Science) was saved, and a new conversation for each question:
+
+| Test | Question | Result |
+|---|---|---|
+| One tool | "Calculate 25 x 4", "What is my name?", "What is the monthly hostel fee?", the lab sheet question | 4/4 used the right tool |
+| Memory + RAG | "How many years is my degree?" | Passed: the tool added "Computer Science" from SQLite and the answer was 4 years (page 12) |
+| Memory + RAG | "What are the Year 4 core modules of my degree?", "Which modules will I study in Year 4 of my degree?" | Failed: the LLM shortened the search to "Year 4 core modules of degree" or "Year 4 modules", so "my degree" was lost, and the answers listed modules from other years or degrees |
+| RAG, then calculator | "How long is the internship in days? How many weeks is that?" and 2 other wordings | 0/3: the agent never used the calculator after searching. In some runs it skipped the search and invented the number of days (`90*7 = 630`) |
+
+### 9.8 Calendar Agent - Tests with a Fake Calendar
+
+Before using the real Google Calendar, the agent was tested with a **fake calendar**: `get_events`, `insert_event` and the `yes/no` question were replaced in the test, so the tool choice, the dates and times, and the confirmation step could be checked without changing a real calendar. The tests ran on Thursday, 03 December 2026 at 01:10 (Sri Lanka time), and every event in them is on that day before 04:00. The fake calendar had an online lecture (02:00-02:30) and a team meeting (03:00-03:30).
+
+| Test | User message | Expected | Result |
+|---|---|---|---|
+| Check | What is on my calendar today? | `check_schedule('today')`, lists both events | Passed |
+| Check | Do I have any meetings today? | Lists the team meeting | Passed |
+| Check | What's my schedule on Thursday? | Thursday = 03 December | Passed |
+| Check | What's on my calendar on 2026-12-03? | 03 December | Passed |
+| Create | Schedule a study group meeting today from 3am to 3:30am | 03:00-03:30, overlap warning | Passed |
+| Create | Add an event called AI revision on 2026-12-03 at 2:30am | 02:30-03:30 (1 hour by default) | Passed |
+| Create | Create an event called Gym today at 2:45am, user answers **no** | Not created, agent says it was cancelled | Passed: *"I've cancelled the event creation."* |
+| Missing details | Create an event for me | Nothing created, agent asks for details | Passed: the LLM invented a title and a time, the tool refused them, and the agent asked for the date |
+| Missing details | "Schedule a meeting with my supervisor today", then "At 2:15am" | Ask for the time, then create at 02:15 | Passed: asked for the start time, then created "Meeting with Supervisor" at 02:15 |
+| Part C questions | Calculate 25 x 4 / What is my name? / How many years is the Computer Science degree? | Calculator / memory / RAG | Passed (3/3) |
+| Part C questions | What is the monthly hostel fee? | RAG, says it is not in the handbook | Passed |
+
+**Result: 13/13.** Earlier versions of the tools failed some of these tests, and these fixes were made:
+
+| Problem in an earlier version | Fix |
+|---|---|
+| The user gave no time, but the LLM invented one and the event was created | The tool checks that the user's messages really contain a date and a time (`DATE_WORDS`, `TIME_WORDS`) |
+| *"What is the monthly hostel fee?"* went to the calculator | The word *fees* was added to the description of the RAG tool in the system prompt |
+| After the user answered no, the agent gave the wrong reason (*"I need to know the date"*) | The tool result says *"Cancelled: the user answered no ... Tell the user it was cancelled."* |
+| When a detail was missing, the agent said *"the action failed"* instead of asking a question | Missing details are returned as *"Missing information: ... Ask the user ..."* instead of `Error:` |
+| After "At 2:15am", the LLM called the tool again without the title, so the event was never created | The details already given are kept in `pending_event` and filled in |
+
+### 9.9 Calendar Agent - Real Google Calendar
+
+**Google Auth** (`python google_calendar.py`): the browser opened, I signed in with my Google account and allowed calendar access, and the token was saved:
+
+```text
+Connecting to Google Calendar...
+Signed in. Token saved in ...\Lab-06-AI-Agents\credentials\token.json
+
+Today's schedule (Thursday, 03 December 2026):
+No events today.
+```
+
+**Agent run on the real calendar** (`python calendar_agent.py`), on Thursday, 03 December 2026 at about 01:00 (Sri Lanka time):
+
+```text
+You: What is on my calendar today?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] check_schedule
+[TOOL ARGUMENTS] {'date': 'today'}
+
+[EXECUTING] Reading Google Calendar for Thursday, 03 December 2026 ...
+[TOOL RESULT] The user's Google Calendar has no events on Thursday, 03 December 2026.
+
+[SHORT-TERM MEMORY] Conversation updated (2 messages).
+
+Agent: It looks like you have an empty calendar for today. Would you like to add an event or schedule something?
+
+You: Schedule a Lab 6 test event today from 2am to 3am
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] create_calendar_event
+[TOOL ARGUMENTS] {'date': 'today', 'start_time': '02:00', 'end_time': '03:00', 'title': 'Lab 6 test'}
+
+[CONFIRM] New Google Calendar event:
+  Title: Lab 6 test
+  Date:  Thursday, 03 December 2026
+  Time:  02:00-03:00 (Asia/Colombo)
+  Create this event? (yes/no): yes
+[SUCCESS] Event created in Google Calendar.
+[TOOL RESULT] Created the event 'Lab 6 test' on Thursday, 03 December 2026 from 02:00 to 03:00.
+
+[SHORT-TERM MEMORY] Conversation updated (4 messages).
+
+Agent: The Lab 6 test event is scheduled for today from 2am to 3am. Is there anything else you'd like to add or schedule for today?
+
+You: What is on my calendar today?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] check_schedule
+[TOOL ARGUMENTS] {'date': 'today'}
+
+[EXECUTING] Reading Google Calendar for Thursday, 03 December 2026 ...
+[TOOL RESULT] Events in the user's Google Calendar on Thursday, 03 December 2026:
+- 02:00-03:00 Lab 6 test
+
+[SHORT-TERM MEMORY] Conversation updated (6 messages).
+
+Agent: The Lab 6 test event is scheduled for today from 2am to 3am. Is there anything else you'd like to add or schedule for today?
+
+You: Create an event called Gym today at 2:30am
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] create_calendar_event
+[TOOL ARGUMENTS] {'date': 'today', 'start_time': '02:30', 'title': 'Gym'}
+
+[CONFIRM] New Google Calendar event:
+  Title: Gym
+  Date:  Thursday, 03 December 2026
+  Time:  02:30-03:30 (Asia/Colombo)
+  Warning: overlaps with 02:00-03:00 Lab 6 test
+  Create this event? (yes/no): no
+[TOOL RESULT] Cancelled: the user answered no when asked to confirm, so the event was NOT created. Tell the user it was cancelled.
+
+[SHORT-TERM MEMORY] Conversation updated (8 messages).
+
+Agent: The Gym event was cancelled.
+```
+
+- The event was created in Google Calendar and read back with `check_schedule`.
+- "Gym" overlapped with the new event, so a warning was shown, and it was not created because the answer to the confirmation was `no`.
+- The LLM shortened the title "Lab 6 test event" to "Lab 6 test". The confirmation step shows the title, so the user can answer `no` if it is wrong.
+
+## 10. Observations
+
+### 10.1 Part A - Calculator and Multi-Tool Agents
 
 - **Tool selection worked well.** At temperature 0, `llama3.2:3b` chose the correct tool for all six test queries. It also turned "25 x 4" into the expression `25*4` by itself.
 - **The answer comes from the tool, not the LLM.** The system prompt tells the LLM never to calculate by itself, so the number in the answer is the one the calculator tool returned.
@@ -606,7 +1066,7 @@ The final version was then tested with 6 new names it had not been tuned on (Nad
 - **Window titles need an exact match.** Searching for windows whose title *contains* "Calculator" also finds the VS Code window, because the open file is called `calculator_agent.py`. The tools therefore check the exact title of the active window before typing.
 - **Each request uses two LLM calls**, one to choose the tool and one to write the final answer, so each answer took a few seconds on the local model.
 
-### 8.2 Part B - Memory Agent
+### 10.2 Part B - Memory Agent
 
 - **Both kinds of memory are needed.** Short-term memory answered "Add 50 to that" and "What is my name?" in the same session, but it was empty after a restart. SQLite long-term memory still had the name and course after the restart.
 - **The "do not know" rule made the agent forget.** With *"If the memory search finds nothing, say you do not know"* in the system prompt, `llama3.2:3b` often answered *"I don't have any information about your name"* even when the tool result said *"The user's name is Alex."* Moving this instruction into the tool result, so the LLM only sees it when nothing was found, fixed this (recall after restart went from 3/6 to 6/6).
@@ -617,7 +1077,28 @@ The final version was then tested with 6 new names it had not been tuned on (Nad
 - **Long conversations make the answers repetitive.** Later in session 2, the agent repeated the course and university in answers to "What is my name?". The facts were true, but the LLM copies the style of its earlier answers from the short-term memory.
 - **Saving facts with patterns is reliable but limited.** Facts are saved with fixed sentence patterns, so wrong facts are never saved, but sentences such as "I'm called Alex", "I am 21" or "My course is Software Engineering" are not recognised.
 
-## 9. Learning Outcomes
+### 10.3 Part C - RAG-Powered Agent
+
+- **The agent did better than the Lab 05 pipelines on the same questions.** With the same retrieval (ChromaDB + cross-encoder), the agent reached 86.5% fact recall against 68.8% and 67.7% in Lab 05, found the right page for 8/8 questions and declined all 4 unanswerable questions, in about the same time as Lab 05's Naive RAG. With only 12 questions this is a small test.
+- **What is searched matters most.** When the agent wrote its own short search words, it often left out the important words (for example "UGC-approved"), retrieved the wrong pages and then invented an answer, such as a degree called *"Bachelor of Science in Computing (BS(C))"*. Telling the tool to take the user's full question word for word was the biggest single improvement (57.1% to 79.2% fact recall, 5/8 to 8/8 correct pages).
+- **The tool should return evidence, not a finished answer.** Returning the passages worked better than returning an answer from Lab 05's grounded generation or Corrective RAG. When the tool result was already an answer, the agent sometimes wrote the tool call as text, said the tool had returned an error, or ignored the answer. It was also 2 to 4 times slower.
+- **Rules in the system prompt can be copied into answers.** The rule *"If a tool result starts with "Error", tell the user the action failed"* made the LLM answer a normal question with `Error: search_university_knowledge`. This is the same lesson as in Part B: an instruction for a special case works better in the tool result, where the LLM only sees it when that case happens.
+- **The small model does not plan two tools in a row.** `llama3.2:3b` used one tool and then answered. It never used the calculator after the handbook search (0/3), and it did not look up "my degree" in memory before searching. Adding the course from SQLite inside the RAG tool made "How many years is my degree?" work, but it only helps when the LLM keeps the word "my" in its search.
+- **The relevance threshold stops off-topic questions.** "What is the monthly hostel fee?" returned no passages at all, so the agent could only say that the handbook does not contain it. Questions that are close to the handbook (tuition fee, the Dean) still get weak passages, and then the LLM has to decline by itself. It did in 4/4 cases, but once also added an unsupported claim about hostels.
+- **The LLM still adds outside knowledge.** Even with *"Answer only from them"*, the answer to the lab sheet question added topic lists (algorithms, network protocols, ...) that are not in the retrieved passages, and it listed degree programmes instead of subjects.
+- **Start-up takes about 20 seconds** because ChromaDB, sentence-transformers and the cross-encoder are loaded. After that, each answer took about 5 to 15 seconds.
+
+### 10.4 Part D - Google Calendar Agent
+
+- **OAuth, not an API key.** An API key cannot read a private calendar, so the agent uses an OAuth client (Desktop app). The first run opens the browser to sign in, and the saved token is used after that.
+- **The LLM invents details that are missing.** When the user did not give a time, `llama3.2:3b` filled one in and the event was created. For "Create an event for me" it invented both a title and a time. Checking the LLM's arguments against what the user actually wrote fixed this. The system prompt rule *"If one of them is missing, ask the user for it"* alone was not enough.
+- **"Missing information" is not an error.** When missing details were returned as `Error:`, the agent apologised that *"the action failed"* instead of asking a question. Returning *"Missing information: ... Ask the user ..."* made it ask for the start time.
+- **The small LLM forgets details between messages.** After the user answered the time question, the LLM called the tool again without the title it had used before. Keeping the unfinished event in the tool (`pending_event`) solved this. This is a kind of working memory that lasts until the event is created or cancelled.
+- **A confirmation step is important for actions that change things.** Reading the calendar is safe, but creating an event changes the user's real calendar, so the program always shows the details and waits for `yes`. This also protects against wrong titles (the LLM shortened "Lab 6 test event" to "Lab 6 test"), which the tool cannot check.
+- **Dates are handled in Python.** The LLM copied words such as `'today'`, `'Thursday'` and `'2026-12-03'` correctly, and `parse_date()` turned them into the right dates. The LLM never had to calculate a date.
+- **More tools can change the routing of old questions.** With five tools, *"What is the monthly hostel fee?"* went to the calculator instead of the handbook search. Testing the old Part C questions again showed this, and naming *fees* in the RAG tool description fixed it.
+
+## 11. Learning Outcomes
 
 Through this laboratory, I learned how to:
 
@@ -631,9 +1112,19 @@ Through this laboratory, I learned how to:
 - Give an agent long-term memory with a SQLite database that keeps facts between runs, and a tool to search it.
 - Separate the working memory of one question (tool calls and results) from the conversation that is kept.
 - Measure an agent with repeated tests and improve its prompt based on the results.
+- Turn an existing RAG pipeline (Lab 05) into a tool that an agent can call, by importing its code instead of copying it.
+- Evaluate an agent with a fixed set of questions and compare it with an earlier system.
+- Recognise when a small LLM cannot plan several tool calls, and move that step into code.
+- Connect Python to the Google Calendar API with OAuth 2.0 and keep the credentials out of GitHub.
+- Add a confirmation step before an agent changes something, and check the LLM's tool arguments against what the user really said.
+- Test an agent that uses an external service with a fake version of that service.
 
-## 10. Conclusion
+## 12. Conclusion
 
 Part A showed how an LLM can be turned into an agent that performs real actions on a computer. The calculator agent opened Windows Calculator and entered calculations automatically, and the multi-tool agent correctly chose between six tools to calculate, get the date and time, write in Notepad, search for files, create files and show system information.
 
 Part B gave the agent memory. Short-term memory let it answer follow-up questions in the same conversation, SQLite long-term memory let it remember the user's name and course after the program was restarted, and working memory kept the tool calls for each question separate from the conversation. Testing the agent with many names showed that the wording of the prompt and the tool results decides whether a small model uses its memory correctly.
+
+Part C added a RAG search tool built on the Lab 05 pipeline, so the agent can answer questions about the university handbook as well as calculate and remember the user. On the 12 Lab 05 evaluation questions it reached 86.5% fact recall, found the right page every time and declined all unanswerable questions. The main limits are those of the small model: it does not combine two tools in a row, and it sometimes adds information that is not in the handbook.
+
+Part D connected the agent to Google Calendar with OAuth 2.0 and added tools to check the schedule and create events. Python handles the dates and times, the tool checks that the details came from the user, and the user confirms every new event. With these checks, the agent passed all 13 tests with a fake calendar, including asking for missing details instead of inventing them. On the real Google Calendar, it read the schedule, created a confirmed event and read it back, and did not create an event when the answer was no.

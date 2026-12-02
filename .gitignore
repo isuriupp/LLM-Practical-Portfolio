@@ -18,6 +18,7 @@ env/
 Lab-06-AI-Agents/credentials/
 credentials.json
 token.json
+token.pickle
 client_secret*.json
 
 # Lab 06 agent long-term memory (personal facts stored at runtime)

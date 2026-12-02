@@ -3,3 +3,15 @@ langchain-ollama
 pyautogui
 pygetwindow
 psutil
+# Part C - the Lab 05 RAG pipeline
+langchain-community
+langchain-chroma
+langchain-text-splitters
+chromadb
+pymupdf
+sentence-transformers
+# Part D - Google Calendar
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib
+tzdata
