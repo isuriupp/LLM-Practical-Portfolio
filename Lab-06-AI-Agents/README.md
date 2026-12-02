@@ -164,11 +164,11 @@ The lab sheet uses the folder `D:\MSC AI`. This laptop does not have a `D:` driv
 | 1 | Calculate 25 x 4 | `open_calculator` | Calculator opened and showed **100** |
 | 2 | What is the date today? | `get_date_time` | "The current date is Wednesday, 02 December 2026." |
 | 3 | Open Notepad and write Hello Students | `open_notepad` | Notepad opened and **Hello Students** was typed |
-| 4 | Find all PDF files in `<Lab 06 folder>` | `search_files` | Found `data\Handbook.pdf` (passed on the second attempt, see Observations) |
+| 4 | Find all PDF files in `<Lab 06 folder>` | `search_files` | Found `data\Handbook.pdf` |
 | 5 | Create a file called test.txt in `<Lab 06 folder>` with Hello World | `create_file` | Created [test.txt](./test.txt) containing `Hello World` |
 | 6 | Show my computer specifications | `get_system_info` | Windows 11, Intel processor, 14 physical / 20 logical cores, 15.6 GB RAM |
 
-All six tools worked, and the LLM chose the correct tool for every query.
+All six tools worked, and the LLM chose the correct tool for every query. The output below is from the final test run.
 
 **Example output (tests 2, 3 and 6):**
 
@@ -179,9 +179,9 @@ You: What is the date today?
 [TOOL ARGUMENTS] {}
 
 [EXECUTING] Getting the current date and time...
-[TOOL RESULT] Date: Wednesday, 02 December 2026 | Time: 07:16 PM
+[TOOL RESULT] Date: Wednesday, 02 December 2026 | Time: 07:48 PM
 
-Agent: The current date is Wednesday, 02 December 2026.
+Agent: The current date is Wednesday, 02 December 2026, and the current time is 07:48 PM.
 
 You: Open Notepad and write Hello Students
 
@@ -192,7 +192,7 @@ You: Open Notepad and write Hello Students
 [SUCCESS] Text written in Notepad.
 [TOOL RESULT] Opened Notepad and wrote: Hello Students
 
-Agent: The text "Hello Students" is now in Notepad.
+Agent: The text is now in Notepad.
 
 You: Show my computer specifications
 
@@ -204,9 +204,9 @@ You: Show my computer specifications
 Processor: Intel64 Family 6 Model 183 Stepping 1, GenuineIntel
 CPU cores: 14 physical, 20 logical
 Total memory: 15.6 GB
-Available memory: 1.9 GB
+Available memory: 0.5 GB
 
-Agent: Your computer is running Windows 11 with 14 physical CPU cores and 20 logical CPU cores. It has a total of 15.6 GB of memory, with 1.9 GB available for use.
+Agent: Your computer is running Windows 11 with 14 physical CPU cores and 20 logical CPU cores. It has a total of 15.6 GB of memory, with 0.5 GB available.
 ```
 
 **Example output (tests 4 and 5):**
@@ -221,18 +221,41 @@ You: Find all PDF files in C:\Users\user\yr3\assingments\LLM-Practical-Portfolio
 [TOOL RESULT] Found 1 file(s):
 C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents\data\Handbook.pdf
 
-Agent: There is one PDF file found in the specified directory: C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents\data\Handbook.pdf.
+Agent: There is one PDF file in the specified directory: C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents\data\Handbook.pdf.
 
+You: Create a file called test.txt in C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents with Hello World
+
+[TOOL SELECTED] create_file
+[TOOL ARGUMENTS] {'content': 'Hello World', 'directory': 'C:\\Users\\user\\yr3\\assingments\\LLM-Practical-Portfolio\\Lab-06-AI-Agents', 'file_name': 'test.txt'}
+
+[EXECUTING] Creating test.txt in C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents...
+[SUCCESS] File created.
+[TOOL RESULT] Created C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents\test.txt with the content: Hello World
+
+Agent: What would you like to do next?
+```
+
+### 6.3 Error Handling Tests
+
+Both programs were also tested with inputs that could cause errors. Neither program crashed (both ended with exit code 0), and every problem was reported to the user.
+
+| Agent | Input | What happened |
+|---|---|---|
+| Calculator | What is 10 divided by 0? | Tool returned `Error: division by zero`; Calculator was not opened |
+| Calculator / Multi-tool | Empty line | Ignored, the program waits for the next question |
+| Multi-tool | Find all PDF files in `C:\Folder-That-Does-Not-Exist` | "I was unable to find any PDF files in the specified folder. The folder does not exist on the system." |
+| Multi-tool | Create test.txt a second time | File was not overwritten; "The action failed because the file already exists." |
+
+```text
 You: Create a file called test.txt in C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents with Hello World
 
 [TOOL SELECTED] create_file
 [TOOL ARGUMENTS] {'directory': 'C:\\Users\\user\\yr3\\assingments\\LLM-Practical-Portfolio\\Lab-06-AI-Agents', 'file_name': 'test.txt', 'content': 'Hello World'}
 
 [EXECUTING] Creating test.txt in C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents...
-[SUCCESS] File created.
-[TOOL RESULT] Created C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents\test.txt with the content: Hello World
+[TOOL RESULT] Error: C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents\test.txt already exists, so it was NOT created again.
 
-Agent: The file "test.txt" has been successfully created in the specified directory with the given content.
+Agent: The file test.txt already exists in the specified location. The action failed because the file already exists.
 ```
 
 ![Multi-tool agent - Calculator test](./screenshots/02-part-a-exercise-calculator.png)
@@ -247,7 +270,9 @@ Agent: The file "test.txt" has been successfully created in the specified direct
 
 - **Tool selection worked well.** At temperature 0, `llama3.2:3b` chose the correct tool for all six test queries. It also turned "25 x 4" into the expression `25*4` by itself.
 - **The answer comes from the tool, not the LLM.** The system prompt tells the LLM never to calculate by itself, so the number in the answer is the one the calculator tool returned.
-- **The LLM sometimes changed the folder path.** In the first run of test 4, the LLM "corrected" the folder name `assingments` (how the folder is actually spelled) to `assessments`, so the tool replied `Folder not found`. The agent reported this honestly instead of inventing files, and the test passed when run again. Repeating the same query six times, the path was copied exactly in 5 out of 6 runs. Small models can change paths that look like spelling mistakes, even when told to copy them exactly.
+- **The LLM sometimes changed the folder path.** In early runs of test 4, the LLM "corrected" the folder name `assingments` (how the folder is actually spelled) to `assessments`, so the folder could not be found. Small models can change paths that look like spelling mistakes, even when told to copy them exactly. Adding the rule *"Never correct the spelling of a folder path, even if a word looks misspelled"* to the system prompt fixed this: in 10 repeated tries the path was copied exactly 10/10 times (9/10 before the rule), and test 4 passed in the final run.
+- **The LLM sometimes said an action worked when it had failed.** When asked to create `test.txt` a second time, the tool refused to overwrite it, but the LLM answered *"The file test.txt was created in the specified location"*. To fix this, every failure message from the tools now starts with `Error:`, and the system prompt tells the LLM to report these as failures. After the change, the LLM reported the failure correctly in every test.
+- **The wording of the final answer changes between runs.** The tool calls were the same every time, but the LLM's sentences varied; once it just asked *"What would you like to do next?"* instead of confirming that the file was created. The tool result lines (`[TOOL RESULT]`) are therefore the reliable evidence of what the agent actually did.
 - **Windows 11 Notepad reopens old tabs.** When Notepad starts, it can restore previously open files. The Notepad tool therefore opens a new tab (Ctrl+N) and only types when the active window is a new `Untitled - Notepad` page, so the text is never typed into an existing file.
 - **Window titles need an exact match.** Searching for windows whose title *contains* "Calculator" also finds the VS Code window, because the open file is called `calculator_agent.py`. The tools therefore check the exact title of the active window before typing.
 - **Each request uses two LLM calls**, one to choose the tool and one to write the final answer, so each answer took a few seconds on the local model.

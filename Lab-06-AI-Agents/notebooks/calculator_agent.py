@@ -39,7 +39,7 @@ def open_calculator(expression: str) -> str:
 
     # Only numbers and + - * / ( ) are allowed, so eval() is safe here
     if "**" in expression or not set(expression) <= set("0123456789+-*/()."):
-        return f"'{expression}' is not a valid calculation."
+        return f"Error: '{expression}' is not a valid calculation."
     answer = eval(expression)
 
     print("\n[EXECUTING] Opening Windows Calculator...")
@@ -107,9 +107,11 @@ if __name__ == "__main__":
     print("Type 'exit' to close the program.")
 
     while True:
-        question = input("\nYou: ")
+        question = input("\nYou: ").strip()
         if question.lower() == "exit":
             break
+        if not question:  # ignore empty input
+            continue
 
         answer = run_agent(question)
         print(f"\nAgent: {answer}")

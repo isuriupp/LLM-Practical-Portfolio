@@ -43,7 +43,7 @@ def open_calculator(expression: str) -> str:
 
     # Only numbers and + - * / ( ) are allowed, so eval() is safe here
     if "**" in expression or not set(expression) <= set("0123456789+-*/()."):
-        return f"'{expression}' is not a valid calculation."
+        return f"Error: '{expression}' is not a valid calculation."
     answer = eval(expression)
 
     print("\n[EXECUTING] Opening Windows Calculator...")
@@ -87,7 +87,7 @@ def open_notepad(text: str) -> str:
 
     # Only type into a new, empty Notepad page (never into another app or file)
     if window is None or window.title != "Untitled - Notepad":
-        return "Could not open a new Notepad page, so nothing was typed."
+        return "Error: could not open a new Notepad page, so nothing was typed."
 
     pyautogui.write(text, interval=0.1)
     print("[SUCCESS] Text written in Notepad.")
@@ -102,7 +102,7 @@ def search_files(directory: str, file_type: str) -> str:
     print(f"\n[EXECUTING] Searching for '{file_type}' files in {directory}...")
     folder = Path(directory)
     if not folder.is_dir():
-        return f"Folder not found: {directory}"
+        return f"Error: the folder {directory} does not exist."
 
     pattern = file_type if "*" in file_type else f"*{file_type}*"
     files = [str(f) for f in folder.rglob(pattern) if f.is_file()]
@@ -119,7 +119,7 @@ def create_file(directory: str, file_name: str, content: str) -> str:
     print(f"\n[EXECUTING] Creating {file_name} in {directory}...")
     path = Path(directory) / file_name
     if path.exists():
-        return f"{path} already exists, so it was not overwritten."
+        return f"Error: {path} already exists, so it was NOT created again."
 
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
@@ -164,7 +164,9 @@ Use the right tool for each request:
 - create_file: to create a text file with some content
 - get_system_info: for the computer specifications
 Copy folder paths, file names and text exactly as the user wrote them.
-After the tool runs, answer using the tool result. If the tool failed, tell the user."""),
+Never correct the spelling of a folder path, even if a word looks misspelled.
+After the tool runs, answer using the tool result.
+If the tool result starts with "Error", tell the user the action failed and why. Never say it worked."""),
         HumanMessage(content=question),
     ]
 
@@ -204,9 +206,11 @@ if __name__ == "__main__":
     print("Type 'exit' to close the program.")
 
     while True:
-        question = input("\nYou: ")
+        question = input("\nYou: ").strip()
         if question.lower() == "exit":
             break
+        if not question:  # ignore empty input
+            continue
 
         answer = run_agent(question)
         print(f"\nAgent: {answer}")

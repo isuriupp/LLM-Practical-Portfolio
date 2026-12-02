@@ -31,8 +31,17 @@ def get_vectorstore():
 
 def _index_pdf_path(pdf_path: Path, filename: str, file_hash: str, vectorstore) -> str:
     """Load, chunk, and index a PDF file on disk into ChromaDB with rollback on error."""
-    existing = vectorstore.get(where={"file_hash": file_hash}, limit=1)
+    existing = vectorstore.get(where={"file_hash": file_hash}, include=["metadatas"])
     if existing["ids"]:
+        # Same PDF content is already indexed. If the file was renamed, update the
+        # stored name so answers cite the current file name (no re-embedding needed).
+        if any(meta.get("filename") != filename for meta in existing["metadatas"]):
+            renamed = [
+                {**meta, "filename": filename, "source": pdf_path.name, "file_path": str(pdf_path)}
+                for meta in existing["metadatas"]
+            ]
+            vectorstore._collection.update(ids=existing["ids"], metadatas=renamed)
+            return f"Already indexed: {filename} (file name updated)"
         return f"Already indexed: {filename}"
 
     try:
