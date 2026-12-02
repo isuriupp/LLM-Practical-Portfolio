@@ -9,7 +9,7 @@
 | Laboratory | Key Technique / Focus | Main Takeaway |
 |---|---|---|
 | [Lab 01: Machine Learning](./Lab-01-Machine-Learning/README.md) | *To be completed* | *To be completed* |
-| [Lab 02: AI in Everyday Challenges](./Lab%2002-AI%20Everyday%20Challenges/README.md) | AI product ideation, prototype design (FoodLoop) | Distinguishing between proposed AI features and working front-end implementations |
+| [Lab 02: AI in Everyday Challenges](./Lab-02-AI%20Everyday%20Challenges/README.md) | AI product ideation, prototype design (FoodLoop) | Distinguishing between proposed AI features and working front-end implementations |
 | [Lab 03: Tiny Transformer](./Lab-03-Tiny-Transformer/README.md) | *To be completed* | *To be completed* |
 | [Lab 04: Fine-Tune](./Lab-04-Fine-Tune/README.md) | *To be completed* | *To be completed* |
 | [Lab 05: RAG Pipeline](./Lab-05-RAG-Pipeline/README.md) | *To be completed* | *To be completed* |

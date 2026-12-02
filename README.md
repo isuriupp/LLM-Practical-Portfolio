@@ -7,7 +7,7 @@ This repository serves as my individual digital portfolio for the **PUSL3205 Lar
 | Lab | Topic | Folder | Status |
 |---|---|---|---|
 | Lab 01 | Machine Learning | [Lab-01-Machine-Learning](./Lab-01-Machine-Learning/README.md) | Completed |
-| Lab 02 | AI in Everyday Challenges (FoodLoop) | [Lab 02-AI Everyday Challenges](./Lab%2002-AI%20Everyday%20Challenges/README.md) | Completed |
+| Lab 02 | AI in Everyday Challenges (FoodLoop) | [Lab-02-AI Everyday Challenges](./Lab-02-AI%20Everyday%20Challenges/README.md) | Completed |
 | Lab 03 | Tiny Transformer | [Lab-03-Tiny-Transformer](./Lab-03-Tiny-Transformer/README.md) | Structure initialized |
 | Lab 04 | Fine-Tuning | [Lab-04-Fine-Tune](./Lab-04-Fine-Tune/README.md) | Structure initialized |
 | Lab 05 | Retrieval-Augmented Generation (RAG) Pipeline | [Lab-05-RAG-Pipeline](./Lab-05-RAG-Pipeline/README.md) | Structure initialized |
@@ -28,7 +28,7 @@ LLM-Practical-Portfolio/
 │   ├── notebook/
 │   └── screenshots/
 │
-├── Lab 02-AI Everyday Challenges/
+├── Lab-02-AI Everyday Challenges/
 │   ├── README.md
 │   ├── presentation/
 │   ├── prototype/
