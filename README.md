@@ -11,7 +11,7 @@ This repository serves as my individual digital portfolio for the **PUSL3205 Lar
 | Lab 03 | Tiny Transformer | [Lab-03-Tiny-Transformer](./Lab-03-Tiny-Transformer/README.md) | Completed |
 | Lab 04 | Fine-Tuning | [Lab-04-Fine-Tune](./Lab-04-Fine-Tune/README.md) | Completed |
 | Lab 05 | Retrieval-Augmented Generation (RAG) Pipeline | [Lab-05-RAG-Pipeline](./Lab-05-RAG-Pipeline/README.md) | Completed |
-| Lab 06 | AI Agents | [Lab-06-AI-Agents](./Lab-06-AI-Agents/README.md) | Structure initialized |
+| Lab 06 | AI Agents (Tool-Using, Memory, RAG, Google Calendar, n8n) | [Lab-06-AI-Agents](./Lab-06-AI-Agents/README.md) | Completed (live Google OAuth runs pending) |
 | Reflection | Module Synthesis & Reflection | [Final-Reflection.md](./Final-Reflection.md) | Template initialized |
 
 ## Repository Structure
@@ -58,7 +58,9 @@ LLM-Practical-Portfolio/
 │
 └── Lab-06-AI-Agents/
     ├── README.md
+    ├── n8n/
     ├── notebooks/
+    ├── results/
     └── screenshots/
 ```
 
