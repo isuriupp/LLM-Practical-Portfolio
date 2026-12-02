@@ -36,6 +36,7 @@ LLM-Practical-Portfolio/
 │
 ├── Lab-03-Tiny-Transformer/
 │   ├── README.md
+│   ├── models/
 │   ├── notebooks/
 │   └── results/
 │

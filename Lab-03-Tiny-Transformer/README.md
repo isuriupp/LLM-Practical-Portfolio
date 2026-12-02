@@ -4,7 +4,8 @@
 
 - **Laboratory:** Lab 03 – Developing a Tiny Transformer Language Model
 - **Notebook:** [Lab03_Tiny_Transformer.ipynb](./notebooks/Lab03_Tiny_Transformer.ipynb)
-- **Results & Checkpoints:** [results/](./results/)
+- **Saved Models:** [models/](./models/)
+- **Results & Plots:** [results/](./results/)
 - **Dataset:** [roneneldan/TinyStories on Hugging Face](https://huggingface.co/datasets/roneneldan/TinyStories)
 
 ## 2. Objective
@@ -38,17 +39,17 @@ All 11 tasks and the optional Gradio interface + performance discussion were imp
 
 - **Epoch 1:** Train Loss `2.6550` | Val Loss `2.6851`
 - **Epoch 4:** Train Loss `2.3204` | Val Loss `2.3428`
-- **Epoch 8:** Train Loss `2.0978` | Val Loss `2.1186` (Final 40-batch Eval Val Loss: `2.1185`, **Perplexity: `8.32`**, Runtime: `36.7s`)
+- **Epoch 8:** Train Loss `2.0978` | Val Loss `2.1186` (Final 40-batch Eval Val Loss: `2.1185`, **Perplexity: `8.32`**, Runtime: `36.5s`)
 
 ### 4.2 Hyperparameter Experiment Comparison
 
 | Configuration | Layers | Heads | Epochs | Parameters | Val Loss | Perplexity | Time (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **2 Layers, 4 Heads, 12 Epochs** | 2 | 4 | 12 | 242,950 | **1.9587** | **7.09** | 54.5 |
-| 3 Layers, 4 Heads, 8 Epochs | 3 | 4 | 8 | 354,502 | 2.0603 | 7.85 | 53.3 |
-| Baseline (2 Layers, 4 Heads, 8 Epochs) | 2 | 4 | 8 | 242,950 | 2.1185 | 8.32 | 36.7 |
-| 2 Layers, 4 Heads, 5 Epochs | 2 | 4 | 5 | 242,950 | 2.2886 | 9.86 | 22.6 |
-| 1 Layer, 2 Heads, 5 Epochs | 1 | 2 | 5 | 131,398 | 2.3058 | 10.03 | 9.3 |
+| **2 Layers, 4 Heads, 12 Epochs** | 2 | 4 | 12 | 242,950 | **1.9587** | **7.09** | 53.9 |
+| 3 Layers, 4 Heads, 8 Epochs | 3 | 4 | 8 | 354,502 | 2.0603 | 7.85 | 53.6 |
+| Baseline (2 Layers, 4 Heads, 8 Epochs) | 2 | 4 | 8 | 242,950 | 2.1185 | 8.32 | 36.5 |
+| 2 Layers, 4 Heads, 5 Epochs | 2 | 4 | 5 | 242,950 | 2.2886 | 9.86 | 22.5 |
+| 1 Layer, 2 Heads, 5 Epochs | 1 | 2 | 5 | 131,398 | 2.3058 | 10.03 | 9.2 |
 
 ### 4.3 Sample Generated Output (`2 Layers, 4 Heads, 12 Epochs`, Reloaded Checkpoint)
 
@@ -62,9 +63,9 @@ Full samples are saved in [generated_stories.txt](./results/generated_stories.tx
 
 | Artifact | Path | Description |
 |---|---|---|
-| Notebook | [Lab03_Tiny_Transformer.ipynb](./notebooks/Lab03_Tiny_Transformer.ipynb) | Full executed implementation and experiments |
-| Best Checkpoint | [tiny_transformer_model.pt](./results/tiny_transformer_model.pt) | Saved PyTorch weights and character vocabulary |
-| Config & Metrics | [tiny_transformer_config.json](./results/tiny_transformer_config.json) | Hyperparameters and loss/perplexity history |
+| Notebook | [Lab03_Tiny_Transformer.ipynb](./notebooks/Lab03_Tiny_Transformer.ipynb) | Clean topic-and-code notebook |
+| Best Checkpoint | [tiny_transformer_model.pt](./models/tiny_transformer_model.pt) | Saved PyTorch weights and character vocabulary |
+| Config & Metrics | [tiny_transformer_config.json](./models/tiny_transformer_config.json) | Hyperparameters and loss/perplexity history |
 | Generated Stories | [generated_stories.txt](./results/generated_stories.txt) | Prompt generation outputs |
 
 #### Story Length & Word Count Distribution
@@ -79,7 +80,7 @@ Full samples are saved in [generated_stories.txt](./results/generated_stories.tx
 ## 5. Observations
 
 - **Effect of Training Duration:** Extending training from 5 → 8 → 12 epochs for the 2-layer, 4-head model steadily lowered validation loss (`2.2886` → `2.1185` → `1.9587`) and perplexity (`9.86` → `8.32` → `7.09`) without overfitting on the 300-story corpus.
-- **Effect of Depth & Attention Heads:** Increasing capacity from 1 layer / 2 heads (`PPL = 10.03`) to 2 layers / 4 heads (`PPL = 9.86` at 5 epochs) and 3 layers / 4 heads (`PPL = 7.85` at 8 epochs vs. `8.32` for 2 layers) consistently improved next-character prediction, at the cost of higher CPU runtime (`53.3s` vs. `36.7s`).
+- **Effect of Depth & Attention Heads:** Increasing capacity from 1 layer / 2 heads (`PPL = 10.03`) to 2 layers / 4 heads (`PPL = 9.86` at 5 epochs) and 3 layers / 4 heads (`PPL = 7.85` at 8 epochs vs. `8.32` for 2 layers) consistently improved next-character prediction, at the cost of higher CPU runtime (`53.6s` vs. `36.5s`).
 - **Sampling Quality & Character-Level Limits:** Adding `top_k=20` and `temperature=0.8` produced cleaner English words (`the`, `said`, `was`, `spot`, `home`, `she`) and fewer stray characters than unconstrained `temperature=1.0`. However, a character-level model trained on 300 stories on CPU still invents non-words because `block_size=64` spans only ~10–12 words and character tokenization requires learning spelling from scratch.
 - **Performance Mechanisms:** Pre-LayerNorm, residual connections, scaled dot-product attention ($1/\sqrt{d_k}$), causal masking, `AdamW`, dropout, and top-$k$/temperature sampling stabilize training and generation; further major gains would come from subword/BPE tokenization, larger TinyStories splits, learning-rate warmup/cosine decay, weight tying, and GPU training.
 
