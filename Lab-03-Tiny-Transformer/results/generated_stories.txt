@@ -1,0 +1,16 @@
+Prompt: 'Once upon a time' | temp=0.8, top_k=20
+Once upon a time ul ond ousthe thit to rester an. It an punked o la the gerethet hen. Sus the tha thed sand the therand thert ant ghe the an thesirably wand the ther salidevey ning cheasthee. It thicand an this whiced nicey mo the fimed, to ig gered was thererth she
+
+Prompt: 'Once upon a time' | temp=1.0, top_k=None
+Once upon a timerer ih. Tietrere the tithe thered Dom. She as ghin the r. 
+
+Bulit. He hany totheryst the sming ghes das tim the mo omy as ficheriteloilt stie..
+
+
+
+Onomm dgay He tive the darrend the canc gile lanceangpy fre lare fby band, thad â€œ™ck way ary and af c
+
+Prompt: 'One day, a little' | temp=0.8, top_k=20
+One day, a little she to pit the the wattes. One sfintley nolle the it, pelay dacked a lorrey and and gied aly wand toutins in'me. Tin il ane the fat ally, the prid liver thand shed theang ay.
+
+Elore an thecige tleveawe min the say ste she dand amy war ad, sren wed t
