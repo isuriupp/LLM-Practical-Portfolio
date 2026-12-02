@@ -2,9 +2,13 @@ import os
 from pathlib import Path
 import hashlib
 import re
+import warnings
 
 os.environ["NO_PROXY"] = "localhost,127.0.0.1"
 os.environ["no_proxy"] = "localhost,127.0.0.1"
+
+# langchain-community (required by the lab sheet) warns on import that it is being sunset upstream.
+warnings.filterwarnings("ignore", message=r".*langchain-community.*sunset", category=DeprecationWarning)
 
 from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -111,6 +115,13 @@ def _remove_orphaned_chunks(vectorstore, valid_hashes: set[str]) -> list[str]:
     return messages
 
 
+def _display_name(pdf_path: Path, file_hash: str) -> str:
+    """Return the user-facing file name, dropping the hash prefix added to uploaded PDFs."""
+    prefix = f"{file_hash[:12]}_"
+    name = pdf_path.name
+    return name[len(prefix):] if name.startswith(prefix) else name
+
+
 def ingest_local_pdfs() -> list[str]:
     """Sync ChromaDB with data/: index new PDFs and remove chunks of deleted PDFs."""
     vectorstore = get_vectorstore()
@@ -120,12 +131,64 @@ def ingest_local_pdfs() -> list[str]:
         pdf_bytes = pdf_path.read_bytes()
         file_hash = hashlib.sha256(pdf_bytes).hexdigest()
         valid_hashes.add(file_hash)
-        msg = _index_pdf_path(pdf_path, pdf_path.name, file_hash, vectorstore)
+        msg = _index_pdf_path(pdf_path, _display_name(pdf_path, file_hash), file_hash, vectorstore)
         messages.append(msg)
     messages.extend(_remove_orphaned_chunks(vectorstore, valid_hashes))
     return messages
 
 
+def remove_document(pdf_path: Path) -> str:
+    """Delete a PDF from data/ and remove all of its chunks from ChromaDB."""
+    pdf_path = Path(pdf_path).resolve()
+    if pdf_path.parent != DATA_DIR.resolve() or pdf_path.suffix.lower() != ".pdf":
+        raise ValueError("Only PDFs stored in the data/ folder can be removed.")
+
+    file_hash = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
+    vectorstore = get_vectorstore()
+    stored = vectorstore.get(where={"file_hash": file_hash})
+    if stored["ids"]:
+        vectorstore.delete(ids=stored["ids"])
+    pdf_path.unlink()
+    return f"Removed {_display_name(pdf_path, file_hash)} ({len(stored['ids'])} chunks deleted)"
+
+
+def knowledge_base_stats() -> list[dict]:
+    """Return one row per indexed document: file name, pages covered, and chunk count."""
+    stored = get_vectorstore().get(include=["metadatas"])
+    stats: dict[str, dict] = {}
+    for meta in stored["metadatas"]:
+        meta = meta or {}
+        name = meta.get("filename", "Unknown document")
+        row = stats.setdefault(name, {"document": name, "chunks": 0, "pages": set()})
+        row["chunks"] += 1
+        row["pages"].add(int(meta.get("page", 0)) + 1)
+    return [
+        {"document": r["document"], "pages": len(r["pages"]), "chunks": r["chunks"]}
+        for r in sorted(stats.values(), key=lambda r: r["document"].lower())
+    ]
+
+
 def list_documents():
     """Return sorted PDF paths stored in the data folder."""
     return sorted(DATA_DIR.glob("*.pdf"))
+
+
+if __name__ == "__main__":
+    pdfs = list_documents()
+    print(f"Knowledge base folder: {DATA_DIR}")
+    print(f"PDF files found: {len(pdfs)}")
+    if not pdfs:
+        print("Add one or more university PDFs to data/ and run this script again.")
+        raise SystemExit(1)
+
+    print("\nIndexing with qwen3-embedding:0.6b into ChromaDB ...")
+    for message in ingest_local_pdfs():
+        print(f" - {message}")
+
+    rows = knowledge_base_stats()
+    print(f"\nChromaDB collection '{COLLECTION}' at {DB_PATH}")
+    print(f"{'Document':<55} {'Pages':>5} {'Chunks':>6}")
+    for row in rows:
+        print(f"{row['document'][:55]:<55} {row['pages']:>5} {row['chunks']:>6}")
+    print(f"{'TOTAL':<55} {sum(r['pages'] for r in rows):>5} {sum(r['chunks'] for r in rows):>6}")
+    print("\nIngestion complete.")

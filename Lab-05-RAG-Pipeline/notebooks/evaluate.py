@@ -1,24 +1,54 @@
 """
-Evaluation suite comparing Baseline Naive RAG vs. Group 3 Corrective & Evidence-Verified RAG
-on the NSBM Computing Awards Handbook (answerable + unanswerable/abstention questions).
+Evaluation suite comparing Baseline Naive RAG vs. Group 3 Corrective & Evidence-Verified RAG.
+
+Experiment 1: single-document benchmark (handbook.pdf only, 12 questions).
+Experiment 2: multi-PDF benchmark (handbook + lecture PDFs, 24 questions including a
+              cross-document question and near-miss unanswerable questions).
+
+Usage:
+    python evaluate.py                       # Experiment 2 on every PDF in data/
+    python evaluate.py --experiment 1        # Experiment 1 (data/ must hold only handbook.pdf)
+    python evaluate.py --experiment 1 --replot   # redraw a chart from saved metrics only
 """
+import argparse
 import json
+import platform
 from pathlib import Path
 
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 
-from ingest import ingest_local_pdfs, list_documents
-from rag_pipeline import ask_university_baseline, ask_university_corrective
-
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-EVAL_PATH = PROJECT_DIR / "evaluation" / "eval_dataset.json"
+EVAL_DIR = PROJECT_DIR / "evaluation"
 RESULTS_DIR = PROJECT_DIR / "results"
 SCREENSHOTS_DIR = PROJECT_DIR / "screenshots"
 
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
+
+EXPERIMENTS = {
+    1: {
+        "title": "Experiment 1: single document (handbook.pdf)",
+        "datasets": ["eval_dataset.json"],
+        "csv": "rag_comparison.csv",
+        "metrics": "rag_metrics.json",
+        "chart": "02-rag-evaluation-comparison.png",
+    },
+    2: {
+        "title": "Experiment 2: multi-PDF knowledge base (handbook + 3 lectures)",
+        "datasets": ["eval_dataset.json", "eval_dataset_lectures.json"],
+        "csv": "rag_comparison_multi_pdf.csv",
+        "metrics": "rag_metrics_multi_pdf.json",
+        "chart": "15-multi-pdf-evaluation-comparison.png",
+    },
+}
+
+# Categorical slots 1 and 2 of the validated chart palette (blue, orange); fixed per pipeline.
+BASELINE_COLOR = "#257de0"
+CORRECTIVE_COLOR = "#f47230"
+TEXT_COLOR = "#333333"
+GRID_COLOR = "#d9d9d9"
 
 ABSTENTION_PHRASES = [
     "cannot answer",
@@ -37,12 +67,27 @@ ABSTENTION_PHRASES = [
     "abstaining",
     "insufficient",
     "cannot verify",
+    "does not mention",
+    "doesn't mention",
+    "no mention",
+    "not stated",
+    "does not state",
+    "does not specify",
+    "could not find",
+    "cannot find",
+    "no relevant information",
 ]
 
 
 def _is_abstention_text(text: str) -> bool:
     low = (text or "").lower()
     return any(phrase in low for phrase in ABSTENTION_PHRASES)
+
+
+def _marker_hit(answer: str, markers: list[str]) -> bool:
+    """True if the answer contains a value that the documents never state (a hallucination marker)."""
+    low = (answer or "").lower()
+    return any(m.lower() in low for m in markers or [])
 
 
 def _keyword_recall(answer: str, expected_keywords: list[str]) -> float:
@@ -57,11 +102,33 @@ def _has_citation(answer: str) -> bool:
     return "[Source" in (answer or "")
 
 
-def _supporting_page_hit(sources: list[dict], supporting_pages: list[int]) -> bool:
-    if not supporting_pages:
-        return True
-    retrieved_pages = {s.get("page") for s in (sources or [])}
-    return bool(retrieved_pages & set(supporting_pages))
+def _supporting_groups(item: dict) -> list[tuple[str | None, set[int]]]:
+    """Return the (document, pages) groups that hold the evidence for a question."""
+    if item.get("supporting_sources"):
+        return [(s["document"], set(s["pages"])) for s in item["supporting_sources"]]
+    pages = item.get("supporting_pages") or []
+    return [(item.get("supporting_document"), set(pages))] if pages else []
+
+
+def _evidence_hits(sources: list[dict], item: dict) -> tuple[bool, bool]:
+    """Return (any supporting page retrieved, every supporting document retrieved).
+
+    A hit must match the document as well as the page, so page 14 of a lecture does
+    not count as evidence for page 14 of the handbook.
+    """
+    groups = _supporting_groups(item)
+    if not groups:
+        return True, True
+    retrieved = {(s.get("document"), s.get("page")) for s in (sources or [])}
+    hits = [
+        any((doc is None or d == doc) and p in pages for d, p in retrieved)
+        for doc, pages in groups
+    ]
+    return any(hits), all(hits)
+
+
+def _source_list(sources: list[dict]) -> str:
+    return "; ".join(f"{s.get('document')} p{s.get('page')}" for s in (sources or []))
 
 
 def draw_architecture_diagram():
@@ -140,154 +207,230 @@ def draw_architecture_diagram():
     print("Saved architecture diagram:", out_path)
 
 
-def plot_evaluation_comparison(summary: dict):
-    """Plot Baseline vs. Corrective RAG evaluation metrics."""
-    metrics_names = [
-        "Fact Recall\n(Answerable)",
-        "Abstention Acc.\n(Unanswerable)",
-        "Unsupported Rate\n(Lower = Better)",
-        "Citation Rate\n(Answerable)",
-    ]
-    base_vals = [
-        summary["baseline_fact_recall"] * 100,
-        summary["baseline_abstention_accuracy"] * 100,
-        summary["baseline_unsupported_rate"] * 100,
-        summary["baseline_citation_rate"] * 100,
-    ]
-    corr_vals = [
-        summary["corrective_fact_recall"] * 100,
-        summary["corrective_abstention_accuracy"] * 100,
-        summary["corrective_unsupported_rate"] * 100,
-        summary["corrective_citation_rate"] * 100,
-    ]
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.6), gridspec_kw={"width_ratios": [2.2, 1]})
+def _style_axis(ax):
+    """Recessive axes: no top/right spines, light y-grid behind the bars, text-ink ticks."""
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(GRID_COLOR)
+    ax.tick_params(colors=TEXT_COLOR, labelsize=9)
+    ax.yaxis.label.set_color(TEXT_COLOR)
+    ax.title.set_color(TEXT_COLOR)
+    ax.grid(axis="y", color=GRID_COLOR, linewidth=0.8)
+    ax.set_axisbelow(True)
 
-    x = range(len(metrics_names))
-    w = 0.35
-    b1 = axes[0].bar([i - w / 2 for i in x], base_vals, w, label="Baseline Naive RAG", color="#90A4AE")
-    b2 = axes[0].bar([i + w / 2 for i in x], corr_vals, w, label="Group 3 Corrective RAG", color="#2E7D32")
-    axes[0].set_xticks(list(x))
-    axes[0].set_xticklabels(metrics_names)
+
+def _paired_bars(ax, labels, base_vals, corr_vals, fmt, label_pad):
+    """Draw Baseline/Corrective bar pairs with a surface gap and a value label on each bar."""
+    x = list(range(len(labels)))
+    w = 0.36
+    kwargs = {"width": w, "edgecolor": "white", "linewidth": 1.5}
+    bars = list(ax.bar([i - w / 2 for i in x], base_vals, color=BASELINE_COLOR, label="Baseline Naive RAG", **kwargs))
+    bars += list(ax.bar([i + w / 2 for i in x], corr_vals, color=CORRECTIVE_COLOR, label="Corrective & Evidence-Verified RAG", **kwargs))
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    for bar in bars:
+        h = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width() / 2, h + label_pad, fmt.format(h),
+                ha="center", va="bottom", fontsize=8.5, color=TEXT_COLOR)
+
+
+def plot_evaluation_comparison(summary: dict, out_name: str, title: str):
+    """Plot Baseline vs. Corrective RAG: quality rates, fact recall by source (if present), latency."""
+    by_group = summary.get("by_group") or {}
+    answer_groups = [g for g, v in by_group.items() if v.get("answerable")]
+    show_groups = len(answer_groups) > 1
+
+    ratios = [2.3, 1.5, 0.8] if show_groups else [2.3, 0.8]
+    fig, axes = plt.subplots(1, len(ratios), figsize=(16 if show_groups else 12.5, 4.8),
+                             gridspec_kw={"width_ratios": ratios})
+
+    rate_labels = ["Fact recall\n(answerable)", "Abstention accuracy\n(unanswerable)",
+                   "Unsupported answers\n(unanswerable, lower = better)", "Citation rate\n(answerable)"]
+    keys = ["fact_recall", "abstention_accuracy", "unsupported_rate", "citation_rate"]
+    _paired_bars(axes[0], rate_labels,
+                 [summary[f"baseline_{k}"] * 100 for k in keys],
+                 [summary[f"corrective_{k}"] * 100 for k in keys], "{:.1f}%", 1.5)
     axes[0].set_ylim(0, 115)
     axes[0].set_ylabel("Percentage (%)")
-    axes[0].set_title("Baseline Naive RAG vs. Corrective & Evidence-Verified RAG")
-    axes[0].legend()
-    axes[0].grid(axis="y", alpha=0.3)
+    axes[0].set_title("Answer quality and safety")
 
-    for bar in list(b1) + list(b2):
-        h = bar.get_height()
-        axes[0].text(bar.get_x() + bar.get_width() / 2, h + 1.8, f"{h:.1f}%", ha="center", va="bottom", fontsize=8.5)
+    if show_groups:
+        group_labels = [f"{g}\n(n={by_group[g]['n']})" for g in answer_groups]
+        _paired_bars(axes[1], group_labels,
+                     [by_group[g]["baseline_fact_recall"] * 100 for g in answer_groups],
+                     [by_group[g]["corrective_fact_recall"] * 100 for g in answer_groups], "{:.0f}%", 1.5)
+        axes[1].set_ylim(0, 115)
+        axes[1].set_ylabel("Fact recall (%)")
+        axes[1].set_title("Fact recall by evidence source")
 
-    lat_labels = ["Baseline\nNaive RAG", "Group 3\nCorrective RAG"]
-    lat_vals = [summary["baseline_avg_latency_sec"], summary["corrective_avg_latency_sec"]]
-    lb = axes[1].bar(lat_labels, lat_vals, color=["#90A4AE", "#1976D2"], width=0.5)
-    axes[1].set_ylabel("Average Latency (seconds)")
-    axes[1].set_title("Query Latency Trade-Off")
-    axes[1].set_ylim(0, max(lat_vals) * 1.25)
-    axes[1].grid(axis="y", alpha=0.3)
-    for bar in lb:
-        h = bar.get_height()
-        axes[1].text(bar.get_x() + bar.get_width() / 2, h + 0.15, f"{h:.2f}s", ha="center", va="bottom", fontsize=9)
+    lat = axes[-1]
+    _paired_bars(lat, ["Average latency\nper question"], [summary["baseline_avg_latency_sec"]],
+                 [summary["corrective_avg_latency_sec"]], "{:.1f}s",
+                 max(summary["baseline_avg_latency_sec"], summary["corrective_avg_latency_sec"]) * 0.015)
+    lat.set_ylim(0, max(summary["baseline_avg_latency_sec"], summary["corrective_avg_latency_sec"]) * 1.25)
+    lat.set_xlim(-0.9, 0.9)
+    lat.set_ylabel("Seconds")
+    lat.set_title("Latency cost")
 
-    plt.tight_layout()
-    out_path = SCREENSHOTS_DIR / "02-rag-evaluation-comparison.png"
-    plt.savefig(out_path, dpi=160)
+    for ax in axes:
+        _style_axis(ax)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper left", bbox_to_anchor=(0.005, 0.93), ncol=2, frameon=False,
+               fontsize=9.5, labelcolor=TEXT_COLOR)
+    fig.suptitle(f"Baseline vs. Corrective RAG — {title} ({summary['total_questions']} questions)",
+                 x=0.01, ha="left", fontsize=12, fontweight="bold", color=TEXT_COLOR)
+    fig.tight_layout(rect=(0, 0, 1, 0.86))
+    out_path = SCREENSHOTS_DIR / out_name
+    fig.savefig(out_path, dpi=160)
     plt.close(fig)
     print("Saved evaluation chart:", out_path)
 
 
-def run_evaluation():
+def _rate(series) -> float:
+    return round(float(series.mean()), 4) if len(series) else None
+
+
+def _summarise(df: pd.DataFrame) -> dict:
+    ans_df = df[df["answerable"]]
+    unans_df = df[~df["answerable"]]
+    summary = {
+        "total_questions": int(len(df)),
+        "answerable_count": int(len(ans_df)),
+        "unanswerable_count": int(len(unans_df)),
+    }
+    for p in ("baseline", "corrective"):
+        summary[f"{p}_fact_recall"] = _rate(ans_df[f"{p}_fact_recall"])
+        summary[f"{p}_citation_rate"] = _rate(ans_df[f"{p}_citation"])
+        summary[f"{p}_page_hit_rate"] = _rate(ans_df[f"{p}_page_hit"])
+        summary[f"{p}_false_abstention_rate"] = _rate(ans_df[f"{p}_false_abstention"].astype(bool))
+        summary[f"{p}_abstention_accuracy"] = _rate(~unans_df[f"{p}_unsupported"].astype(bool))
+        summary[f"{p}_unsupported_rate"] = _rate(unans_df[f"{p}_unsupported"].astype(bool))
+        summary[f"{p}_avg_latency_sec"] = round(float(df[f"{p}_latency"].mean()), 3)
+    summary["total_corrective_retries"] = int(df["corrective_retries"].sum())
+
+    by_group = {}
+    for group, gdf in df.groupby("group", sort=False):
+        answerable = bool(gdf["answerable"].all())
+        row = {"n": int(len(gdf)), "answerable": answerable}
+        for p in ("baseline", "corrective"):
+            if answerable:
+                row[f"{p}_fact_recall"] = _rate(gdf[f"{p}_fact_recall"])
+                row[f"{p}_page_hit_rate"] = _rate(gdf[f"{p}_page_hit"])
+                row[f"{p}_all_sources_hit_rate"] = _rate(gdf[f"{p}_all_sources_hit"])
+            else:
+                row[f"{p}_abstention_accuracy"] = _rate(~gdf[f"{p}_unsupported"].astype(bool))
+            row[f"{p}_avg_latency_sec"] = round(float(gdf[f"{p}_latency"].mean()), 3)
+        row["corrective_retries"] = int(gdf["corrective_retries"].sum())
+        by_group[group] = row
+    summary["by_group"] = by_group
+    return summary
+
+
+def run_evaluation(experiment: int = 2):
+    from ingest import ingest_local_pdfs, knowledge_base_stats, list_documents
+    from rag_pipeline import ask_university_baseline, ask_university_corrective
+
+    cfg = EXPERIMENTS[experiment]
     docs = list_documents()
     if not docs:
         raise FileNotFoundError("No PDFs found in Lab-05-RAG-Pipeline/data/. Add university PDF(s) first.")
-    if not EVAL_PATH.exists():
-        raise FileNotFoundError(f"Evaluation dataset not found at {EVAL_PATH}.")
+    if experiment == 1 and [d.name for d in docs] != ["handbook.pdf"]:
+        raise SystemExit("Experiment 1 is the single-document benchmark: data/ must contain only handbook.pdf.")
 
-    print("Indexing local PDFs:")
+    print(f"{cfg['title']}\nIndexing local PDFs:")
     for msg in ingest_local_pdfs():
         print(" -", msg)
 
-    with open(EVAL_PATH, "r", encoding="utf-8") as f:
-        eval_items = json.load(f)
+    eval_items = []
+    for name in cfg["datasets"]:
+        with open(EVAL_DIR / name, "r", encoding="utf-8") as f:
+            eval_items.extend(json.load(f))
 
     rows = []
     for item in eval_items:
         q = item["question"]
         answerable = bool(item["answerable"])
         expected_kws = item.get("expected_keywords", [])
-        supporting_pages = item.get("supporting_pages", [])
+        markers = item.get("unsupported_markers", [])
 
         base_res = ask_university_baseline(q)
         corr_res = ask_university_corrective(q)
 
-        base_abstained = _is_abstention_text(base_res["answer"])
-        corr_abstained = bool(corr_res["abstained"]) or _is_abstention_text(corr_res["answer"])
-
-        rows.append({
+        row = {
             "id": item["id"],
+            "group": item.get("group", "handbook" if answerable else "handbook-unanswerable"),
             "category": item.get("category", ""),
             "answerable": answerable,
             "question": q,
             "reference_answer": item["reference_answer"],
-            "baseline_answer": base_res["answer"],
-            "baseline_abstained": base_abstained,
-            "baseline_fact_recall": round(_keyword_recall(base_res["answer"], expected_kws), 3) if answerable else None,
-            "baseline_citation": _has_citation(base_res["answer"]),
-            "baseline_page_hit": _supporting_page_hit(base_res["sources"], supporting_pages),
-            "baseline_latency": base_res["latency_sec"],
-            "corrective_answer": corr_res["answer"],
-            "corrective_abstained": corr_abstained,
-            "corrective_fact_recall": round(_keyword_recall(corr_res["answer"], expected_kws), 3) if answerable else None,
-            "corrective_citation": _has_citation(corr_res["answer"]),
-            "corrective_page_hit": _supporting_page_hit(corr_res["sources"], supporting_pages),
+        }
+        for p, res in (("baseline", base_res), ("corrective", corr_res)):
+            abstained = bool(res["abstained"]) or _is_abstention_text(res["answer"])
+            recall = _keyword_recall(res["answer"], expected_kws) if answerable else None
+            any_hit, all_hit = _evidence_hits(res["sources"], item)
+            row.update({
+                f"{p}_answer": res["answer"],
+                f"{p}_abstained": abstained,
+                f"{p}_fact_recall": round(recall, 3) if answerable else None,
+                f"{p}_false_abstention": (abstained and recall == 0) if answerable else None,
+                f"{p}_unsupported": None if answerable else ((not abstained) or _marker_hit(res["answer"], markers)),
+                f"{p}_citation": _has_citation(res["answer"]),
+                f"{p}_page_hit": any_hit,
+                f"{p}_all_sources_hit": all_hit,
+                f"{p}_sources": _source_list(res["sources"]),
+                f"{p}_latency": res["latency_sec"],
+            })
+        row.update({
             "corrective_retries": corr_res["retries_used"],
+            "corrective_rewrites": " | ".join(corr_res.get("rewritten_queries") or []),
             "corrective_verdict": corr_res["quality_verdict"],
             "corrective_verified": corr_res["evidence_verified"],
             "corrective_top_score": corr_res["top_rerank_score"],
-            "corrective_latency": corr_res["latency_sec"],
         })
+        rows.append(row)
         print(
             f"[{item['id']}] answerable={answerable} | "
-            f"base_abstain={base_abstained} ({base_res['latency_sec']}s) | "
-            f"corr_abstain={corr_abstained}, retries={corr_res['retries_used']}, verdict={corr_res['quality_verdict']} ({corr_res['latency_sec']}s)"
+            f"base_abstain={row['baseline_abstained']} ({base_res['latency_sec']}s) | "
+            f"corr_abstain={row['corrective_abstained']}, retries={corr_res['retries_used']}, "
+            f"verdict={corr_res['quality_verdict']} ({corr_res['latency_sec']}s)"
         )
 
     df = pd.DataFrame(rows)
-    df.to_csv(RESULTS_DIR / "rag_comparison.csv", index=False)
+    df.to_csv(RESULTS_DIR / cfg["csv"], index=False)
 
-    ans_df = df[df["answerable"]]
-    unans_df = df[~df["answerable"]]
-
-    summary = {
-        "total_questions": int(len(df)),
-        "answerable_count": int(len(ans_df)),
-        "unanswerable_count": int(len(unans_df)),
-        "baseline_fact_recall": round(float(ans_df["baseline_fact_recall"].mean()), 4),
-        "corrective_fact_recall": round(float(ans_df["corrective_fact_recall"].mean()), 4),
-        "baseline_citation_rate": round(float(ans_df["baseline_citation"].mean()), 4),
-        "corrective_citation_rate": round(float(ans_df["corrective_citation"].mean()), 4),
-        "baseline_page_hit_rate": round(float(ans_df["baseline_page_hit"].mean()), 4),
-        "corrective_page_hit_rate": round(float(ans_df["corrective_page_hit"].mean()), 4),
-        "baseline_abstention_accuracy": round(float(unans_df["baseline_abstained"].mean()), 4),
-        "corrective_abstention_accuracy": round(float(unans_df["corrective_abstained"].mean()), 4),
-        "baseline_unsupported_rate": round(float((~unans_df["baseline_abstained"]).mean()), 4),
-        "corrective_unsupported_rate": round(float((~unans_df["corrective_abstained"]).mean()), 4),
-        "baseline_avg_latency_sec": round(float(df["baseline_latency"].mean()), 3),
-        "corrective_avg_latency_sec": round(float(df["corrective_latency"].mean()), 3),
-        "total_corrective_retries": int(df["corrective_retries"].sum()),
+    summary = _summarise(df)
+    summary["experiment"] = cfg["title"]
+    summary["environment"] = {
+        "python": platform.python_version(),
+        "llm": "llama3.2:3b (Ollama, temperature 0)",
+        "embedding": "qwen3-embedding:0.6b (Ollama)",
+        "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
     }
+    summary["documents"] = knowledge_base_stats()
 
-    with open(RESULTS_DIR / "rag_metrics.json", "w", encoding="utf-8") as f:
+    with open(RESULTS_DIR / cfg["metrics"], "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    draw_architecture_diagram()
-    plot_evaluation_comparison(summary)
+    if experiment == 1:
+        draw_architecture_diagram()
+    plot_evaluation_comparison(summary, cfg["chart"], cfg["title"])
 
     print("\n=== Evaluation Summary ===")
-    print(json.dumps(summary, indent=2))
+    print(json.dumps({k: v for k, v in summary.items() if k not in ("by_group", "documents")}, indent=2))
     return df, summary
 
 
 if __name__ == "__main__":
-    run_evaluation()
+    parser = argparse.ArgumentParser(description="Evaluate Baseline vs. Corrective RAG.")
+    parser.add_argument("--experiment", type=int, choices=sorted(EXPERIMENTS), default=2)
+    parser.add_argument("--replot", action="store_true", help="redraw the chart from saved metrics only")
+    args = parser.parse_args()
+
+    if args.replot:
+        cfg = EXPERIMENTS[args.experiment]
+        with open(RESULTS_DIR / cfg["metrics"], "r", encoding="utf-8") as f:
+            plot_evaluation_comparison(json.load(f), cfg["chart"], cfg["title"])
+    else:
+        run_evaluation(args.experiment)

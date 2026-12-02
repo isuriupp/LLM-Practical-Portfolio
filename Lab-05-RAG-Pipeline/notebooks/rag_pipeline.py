@@ -306,3 +306,45 @@ def ask_university(question: str, corrective: bool = True) -> dict:
     if corrective:
         return ask_university_corrective(question)
     return ask_university_baseline(question)
+
+
+def _print_result(result: dict) -> None:
+    """Print an answer and its retrieval trace in the terminal."""
+    print(f"\nAnswer: {result['answer']}\n")
+    print(
+        f"[{result['mode']}] verdict={result['quality_verdict']} | "
+        f"retries={result['retries_used']} | verified={result['evidence_verified']} | "
+        f"latency={result['latency_sec']}s"
+    )
+    for i, query in enumerate(result.get("rewritten_queries") or [], start=1):
+        print(f"  Rewrite {i}: {query}")
+    for src in result.get("sources") or []:
+        score = f" (rerank {src['score']})" if src.get("score") is not None else ""
+        print(f"  [Source {src['source_id']}] {src['document']}, page {src['page']}{score}")
+    print()
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Ask questions about the indexed university PDFs.")
+    parser.add_argument(
+        "--baseline",
+        action="store_true",
+        help="use Baseline Naive RAG instead of Corrective & Evidence-Verified RAG",
+    )
+    args = parser.parse_args()
+    mode = "Baseline Naive RAG" if args.baseline else "Corrective & Evidence-Verified RAG"
+    print(f"University AI Assistant ({mode}). Type 'exit' to quit.\n")
+
+    while True:
+        try:
+            question = input("Ask a university question (or exit): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if question.lower() in {"exit", "quit"}:
+            break
+        if not question:
+            continue
+        _print_result(ask_university(question, corrective=not args.baseline))

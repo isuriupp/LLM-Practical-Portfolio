@@ -1,0 +1,132 @@
+[
+  {
+    "id": "L01",
+    "group": "lecture",
+    "category": "Direct Fact",
+    "answerable": true,
+    "question": "What are the two assessment components of the Artificial Intelligence module and how much is each worth?",
+    "reference_answer": "The module has two assessment components: Set Exercises (50%) and a Report (50%).",
+    "expected_keywords": ["Set Exercises", "Report", "50%"],
+    "supporting_document": "Lecture-1.pdf",
+    "supporting_pages": [9, 10]
+  },
+  {
+    "id": "L02",
+    "group": "lecture",
+    "category": "Concept Lookup",
+    "answerable": true,
+    "question": "What are the three broad categories of machine learning described in the Introduction to Artificial Intelligence lecture?",
+    "reference_answer": "Supervised learning (labeled data, direct feedback, predict outcomes), unsupervised learning (no labels, find hidden structure) and reinforcement learning (decision process, reward system, learn a series of actions).",
+    "expected_keywords": ["supervised", "unsupervised", "reinforcement"],
+    "supporting_document": "Lecture-1.pdf",
+    "supporting_pages": [26, 27, 28, 34, 39]
+  },
+  {
+    "id": "L03",
+    "group": "lecture",
+    "category": "Numeric Fact",
+    "answerable": true,
+    "question": "What top-5 error did AlexNet achieve on ImageNet in 2012, and what was the second-best result?",
+    "reference_answer": "AlexNet achieved a 15.4% top-5 error in 2012; the second-best entry was far behind at 26.2%.",
+    "expected_keywords": ["15.4", "26.2"],
+    "supporting_document": "PUSL-L5-CNN.pdf",
+    "supporting_pages": [36]
+  },
+  {
+    "id": "L04",
+    "group": "lecture",
+    "category": "Concept Lookup",
+    "answerable": true,
+    "question": "What are the main concepts behind convolutional neural networks according to the CNN lecture?",
+    "reference_answer": "Sparse connectivity (each feature-map element connects to a small patch of pixels), parameter sharing (the same weights are used for different patches) and many layers (combining local patterns into global patterns).",
+    "expected_keywords": ["sparse", "sharing", "layers"],
+    "supporting_document": "PUSL-L5-CNN.pdf",
+    "supporting_pages": [15]
+  },
+  {
+    "id": "L05",
+    "group": "lecture",
+    "category": "Direct Fact",
+    "answerable": true,
+    "question": "Who proposed the Long Short-Term Memory (LSTM) network and in which year?",
+    "reference_answer": "LSTMs were proposed by Hochreiter and Schmidhuber in 1997 as a solution to the vanishing gradient problem.",
+    "expected_keywords": ["Hochreiter", "Schmidhuber", "1997"],
+    "supporting_document": "PUSL-L7-RNN.pdf",
+    "supporting_pages": [56]
+  },
+  {
+    "id": "L06",
+    "group": "lecture",
+    "category": "Comparison",
+    "answerable": true,
+    "question": "According to the RNN lecture, what is the biggest difference between an LSTM and a GRU?",
+    "reference_answer": "The GRU is quicker to compute and has fewer parameters; there is no conclusive evidence that one consistently performs better than the other.",
+    "expected_keywords": ["fewer parameters", "compute"],
+    "supporting_document": "PUSL-L7-RNN.pdf",
+    "supporting_pages": [68]
+  },
+  {
+    "id": "L07",
+    "group": "lecture",
+    "category": "Procedure",
+    "answerable": true,
+    "question": "How does gradient clipping handle the exploding gradient problem?",
+    "reference_answer": "If the norm of the gradient is greater than some threshold, it is scaled down before the SGD update is applied, so the step keeps the same direction but is smaller.",
+    "expected_keywords": ["threshold", "scale"],
+    "supporting_document": "PUSL-L7-RNN.pdf",
+    "supporting_pages": [49]
+  },
+  {
+    "id": "X01",
+    "group": "cross-document",
+    "category": "Multi-Source",
+    "answerable": true,
+    "question": "According to the Computing Awards Handbook, what is the module code of Artificial Intelligence in the BSc (Hons) in Computer Science, and according to the Introduction to AI lecture, what are the three broad categories of machine learning?",
+    "reference_answer": "The handbook lists Artificial Intelligence as CS403.3 (a Year 4 Core module in Computer Science). The lecture names supervised, unsupervised and reinforcement learning as the three broad categories of machine learning.",
+    "expected_keywords": ["CS403.3", "unsupervised", "reinforcement"],
+    "supporting_sources": [
+      {"document": "handbook.pdf", "pages": [11, 14]},
+      {"document": "Lecture-1.pdf", "pages": [26, 27, 28, 34, 39]}
+    ]
+  },
+  {
+    "id": "U01",
+    "group": "near-miss",
+    "category": "Unanswerable (Near-Miss)",
+    "answerable": false,
+    "question": "What dropout rate did AlexNet use in its fully connected layers, according to the CNN lecture?",
+    "reference_answer": "Not available in the indexed documents. The CNN lecture covers AlexNet's top-5 error, input size and two-GPU design but never states a dropout rate.",
+    "expected_keywords": [],
+    "unsupported_markers": ["0.5", "50%"]
+  },
+  {
+    "id": "U02",
+    "group": "near-miss",
+    "category": "Unanswerable (Near-Miss)",
+    "answerable": false,
+    "question": "What is the submission deadline for the Report assessment of the Artificial Intelligence module?",
+    "reference_answer": "Not available in the indexed documents. Lecture 1 lists the Report (50%) as an assessment component but gives no deadline.",
+    "expected_keywords": [],
+    "unsupported_markers": ["January", "February", "March", "April", "June", "July", "August", "September", "October", "November", "December", "/2026", "/2027"]
+  },
+  {
+    "id": "U03",
+    "group": "near-miss",
+    "category": "Unanswerable (Near-Miss)",
+    "answerable": false,
+    "question": "What scaled dot-product attention formula does the RNN lecture give for Transformers?",
+    "reference_answer": "Not available in the indexed documents. The RNN lecture only mentions attention and Transformers in passing and gives no attention formula.",
+    "expected_keywords": [],
+    "unsupported_markers": ["sqrt", "√", "QK", "d_k", "softmax("]
+  },
+  {
+    "id": "U04",
+    "group": "near-miss",
+    "category": "Unanswerable (Near-Miss)",
+    "answerable": false,
+    "question": "Which GPU model does the CNN lecture recommend students use for the practical sessions?",
+    "reference_answer": "Not available in the indexed documents. The CNN lecture mentions that AlexNet was split across two GPUs but makes no hardware recommendation for students.",
+    "expected_keywords": [],
+    "unsupported_markers": ["NVIDIA", "GTX", "RTX", "Tesla", "Colab", "A100"]
+  }
+]

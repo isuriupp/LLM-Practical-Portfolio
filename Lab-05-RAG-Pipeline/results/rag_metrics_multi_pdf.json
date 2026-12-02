@@ -1,0 +1,108 @@
+{
+  "total_questions": 24,
+  "answerable_count": 16,
+  "unanswerable_count": 8,
+  "baseline_fact_recall": 0.7292,
+  "baseline_citation_rate": 0.875,
+  "baseline_page_hit_rate": 0.875,
+  "baseline_false_abstention_rate": 0.0625,
+  "baseline_abstention_accuracy": 1.0,
+  "baseline_unsupported_rate": 0.0,
+  "baseline_avg_latency_sec": 10.041,
+  "corrective_fact_recall": 0.724,
+  "corrective_citation_rate": 0.75,
+  "corrective_page_hit_rate": 1.0,
+  "corrective_false_abstention_rate": 0.0625,
+  "corrective_abstention_accuracy": 1.0,
+  "corrective_unsupported_rate": 0.0,
+  "corrective_avg_latency_sec": 24.152,
+  "total_corrective_retries": 18,
+  "by_group": {
+    "handbook": {
+      "n": 8,
+      "answerable": true,
+      "baseline_fact_recall": 0.6251,
+      "baseline_page_hit_rate": 0.875,
+      "baseline_all_sources_hit_rate": 0.875,
+      "baseline_avg_latency_sec": 11.327,
+      "corrective_fact_recall": 0.7189,
+      "corrective_page_hit_rate": 1.0,
+      "corrective_all_sources_hit_rate": 1.0,
+      "corrective_avg_latency_sec": 31.377,
+      "corrective_retries": 0
+    },
+    "handbook-unanswerable": {
+      "n": 4,
+      "answerable": false,
+      "baseline_abstention_accuracy": 1.0,
+      "baseline_avg_latency_sec": 8.829,
+      "corrective_abstention_accuracy": 1.0,
+      "corrective_avg_latency_sec": 16.128,
+      "corrective_retries": 8
+    },
+    "lecture": {
+      "n": 7,
+      "answerable": true,
+      "baseline_fact_recall": 0.8096,
+      "baseline_page_hit_rate": 0.8571,
+      "baseline_all_sources_hit_rate": 0.8571,
+      "baseline_avg_latency_sec": 10.816,
+      "corrective_fact_recall": 0.7857,
+      "corrective_page_hit_rate": 1.0,
+      "corrective_all_sources_hit_rate": 1.0,
+      "corrective_avg_latency_sec": 23.211,
+      "corrective_retries": 2
+    },
+    "cross-document": {
+      "n": 1,
+      "answerable": true,
+      "baseline_fact_recall": 1.0,
+      "baseline_page_hit_rate": 1.0,
+      "baseline_all_sources_hit_rate": 1.0,
+      "baseline_avg_latency_sec": 9.734,
+      "corrective_fact_recall": 0.333,
+      "corrective_page_hit_rate": 1.0,
+      "corrective_all_sources_hit_rate": 0.0,
+      "corrective_avg_latency_sec": 39.676,
+      "corrective_retries": 0
+    },
+    "near-miss": {
+      "n": 4,
+      "answerable": false,
+      "baseline_abstention_accuracy": 1.0,
+      "baseline_avg_latency_sec": 7.402,
+      "corrective_abstention_accuracy": 1.0,
+      "corrective_avg_latency_sec": 15.491,
+      "corrective_retries": 8
+    }
+  },
+  "experiment": "Experiment 2: multi-PDF knowledge base (handbook + 3 lectures)",
+  "environment": {
+    "python": "3.14.6",
+    "llm": "llama3.2:3b (Ollama, temperature 0)",
+    "embedding": "qwen3-embedding:0.6b (Ollama)",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+  },
+  "documents": [
+    {
+      "document": "handbook.pdf",
+      "pages": 20,
+      "chunks": 39
+    },
+    {
+      "document": "Lecture-1.pdf",
+      "pages": 70,
+      "chunks": 70
+    },
+    {
+      "document": "PUSL-L5-CNN.pdf",
+      "pages": 74,
+      "chunks": 80
+    },
+    {
+      "document": "PUSL-L7-RNN.pdf",
+      "pages": 77,
+      "chunks": 78
+    }
+  ]
+}

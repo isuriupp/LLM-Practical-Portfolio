@@ -9,6 +9,7 @@ __pycache__/
 .venv/
 venv/
 env/
+rag_env/
 
 # Environment variables & secrets
 .env
@@ -32,6 +33,12 @@ __MACOSX/
 
 # Reference materials (not part of individual submission)
 friend's/
+
+# Lab 05 knowledge base: only the handbook is committed. Extra lecture PDFs and
+# PDFs uploaded through the app are copyrighted or personal and stay local.
+Lab-05-RAG-Pipeline/data/*
+!Lab-05-RAG-Pipeline/data/.gitkeep
+!Lab-05-RAG-Pipeline/data/handbook.pdf
 
 # Local vector database cache
 chroma_db/

@@ -1,0 +1,174 @@
+id,group,category,answerable,question,reference_answer,baseline_answer,baseline_abstained,baseline_fact_recall,baseline_false_abstention,baseline_unsupported,baseline_citation,baseline_page_hit,baseline_all_sources_hit,baseline_sources,baseline_latency,corrective_answer,corrective_abstained,corrective_fact_recall,corrective_false_abstention,corrective_unsupported,corrective_citation,corrective_page_hit,corrective_all_sources_hit,corrective_sources,corrective_latency,corrective_retries,corrective_rewrites,corrective_verdict,corrective_verified,corrective_top_score
+Q01,handbook,Direct Fact,True,Which international partner universities has NSBM Faculty of Computing partnered with?,"NSBM Faculty of Computing has partnered with University College Dublin in Ireland, University of Plymouth in the UK, and Victoria University in Australia.","According to the retrieved context, specifically [Source 2], the Faculty of Computing at NSBM Green University Town has partnered with the following world top ranking universities:
+
+1. University College Dublin in Ireland
+2. University of Plymouth in UK
+3. Victoria University in Australia
+
+These partnerships provide undergraduates with highly recognized International Degrees.",False,1.0,False,,True,True,True,handbook.pdf p3; handbook.pdf p2; handbook.pdf p1; handbook.pdf p5,9.547,"According to the retrieved context, specifically [Source 1] and [Source 2], NSBM Faculty of Computing has partnered with the following international partner universities:
+
+1. University College Dublin in Ireland
+2. University of Plymouth in UK
+3. Victoria University in Australia
+
+These partnerships provide students with highly recognized International Degrees. [Source 1] and [Source 2]",False,1.0,False,,True,True,True,handbook.pdf p2; handbook.pdf p5; handbook.pdf p3; handbook.pdf p1,25.977,0,,SUFFICIENT,True,8.0144
+Q02,handbook,Direct Fact,True,What are the five UGC-approved degree programmes listed in the Computing Awards Handbook?,"The five degree programmes are BSc in Management Information Systems (Special), BSc (Hons) in Software Engineering, BSc (Hons) in Computer Science, BSc (Hons) in Computer Networks, and BSc in Multimedia.","Unfortunately, the retrieved context does not provide information on the UGC-approved degree programmes listed in the Computing Awards Handbook. The context only provides information on the Faculty of Computing, its partnerships, and the structure of the handbook, but it does not mention specific degree programmes approved by the University Grants Commission (UGC).
+
+Therefore, I must state that the answer is unavailable based on the retrieved context.",True,0.0,True,,False,False,False,handbook.pdf p1; handbook.pdf p20; handbook.pdf p2; handbook.pdf p4,8.902,"According to [Source 2], the Computing Awards Handbook lists the following UGC-approved degree programs:
+
+1. BSc in Management Information Systems (Special)
+2. BSc (Hons) in Software Engineering
+3. BSc (Hons) in Computer Science
+4. BSc (Hons) in Computer Networks
+5. BSc in Multimedia
+
+Note that [Source 3] also mentions the same degree programs, but with the same list.",False,1.0,False,,True,True,True,handbook.pdf p9; handbook.pdf p5; handbook.pdf p12; handbook.pdf p7,32.105,0,,SUFFICIENT,True,4.99
+Q03,handbook,Direct Fact,True,How long is the BSc in Multimedia degree and how many days is its mandatory 3rd-year internship?,"The BSc in Multimedia is a 3-year degree program and includes a mandatory 90-day internship program in the 3rd year (MM 1030, 4 credits).","According to the retrieved context, the BSc in Multimedia degree is a 3-year degree program.
+
+The mandatory 3rd-year internship is 90 days long, as stated in the handbook document [Source 1] and [Source 2].",False,0.5,False,,True,True,True,handbook.pdf p18; handbook.pdf p18; handbook.pdf p19; handbook.pdf p6,10.255,"According to the retrieved context, the BSc in Multimedia degree is a 3-year degree program. 
+
+The mandatory 3rd-year internship is 90 days long.",False,0.5,False,,False,True,True,handbook.pdf p18; handbook.pdf p18; handbook.pdf p6; handbook.pdf p15,24.067,0,,SUFFICIENT,True,6.003
+Q04,handbook,Policy Rule,True,Does the third-year Internship module contribute to the GPA calculation for the Award classification?,"No. The Internship module does not contribute to the GPA calculation for the determination of the Award classification, though it contributes to the credit requirement at Level 3.","According to the retrieved context, the answer is ""No"".
+
+This is explicitly stated in all four sources ([Source 1], [Source 2], [Source 3], and [Source 4]), which all mention that the ""Internship module does not contribute to the GPA calculation for the determination of the Award classification"".",False,0.667,False,,True,True,True,handbook.pdf p17; handbook.pdf p11; handbook.pdf p8; handbook.pdf p14,13.55,"According to the retrieved context, the answer is ""No"".
+
+This is explicitly stated in all four sources ([Source 1], [Source 2], [Source 3], and [Source 4]), which all mention that the internship module ""does not contribute to the GPA calculation for the determination of the Award classification"".",False,0.667,False,,True,True,True,handbook.pdf p14; handbook.pdf p8; handbook.pdf p17; handbook.pdf p11,39.132,0,,SUFFICIENT,True,4.114
+Q05,handbook,Contact Info,True,"What are the official Web URL, LMS URL, phone number, and email for NSBM Faculty of Computing?","Web URL: www.nsbm.ac.lk, LMS URL: www.lmsnew.nsbm.lk, Phone: 0115446000, Email: soc@nsbm.lk.","According to the retrieved context, the official contact information for NSBM Faculty of Computing is as follows:
+
+* Web URL: www.nsbm.ac.lk [Source 1]
+* LMS URL: www.lmsnew.nsbm.lk [Source 1]
+* Phone number: 0115446000 [Source 1]
+* Email: soc@nsbm.lk [Source 1]
+
+Note that the contact information is consistent across all sources, with no conflicts or discrepancies reported.",False,1.0,False,,True,True,True,handbook.pdf p1; handbook.pdf p3; handbook.pdf p2; handbook.pdf p20,8.931,"According to the retrieved context, the official contact information for NSBM Faculty of Computing is as follows:
+
+* Web URL: www.nsbm.ac.lk [Source 1]
+* LMS URL: www.lmsnew.nsbm.lk [Source 1]
+* Phone: 0115446000 [Source 1]
+* Email: soc@nsbm.lk [Source 1]
+
+Note that the same information is repeated in [Source 2] and [Source 3], but it is not explicitly stated that these sources are different from [Source 1].",False,1.0,False,,True,True,True,handbook.pdf p1; handbook.pdf p20; handbook.pdf p2; handbook.pdf p3,24.938,0,,SUFFICIENT,True,6.7918
+Q06,handbook,Module Lookup,True,Which Year 4 modules in BSc (Hons) in Computer Science are Core rather than Elective?,"The Year 4 Core modules in BSc (Hons) in Computer Science are CS403.3 Artificial Intelligence (3 credits), CS402.3 Computer Graphics and Visualization (3 credits), CS404.3 Parallel and Distributed Computing (3 credits), and CS401.6 CS Honours Award Project (6 credits).","According to the retrieved context, specifically [Source 3] and [Source 4], the Year 4 modules in BSc (Hons) in Computer Science that are Core rather than Elective are:
+
+* CS408.3: Embedded Systems
+* CS402.3: Computer Graphics and Visualization
+* CS404.3: Parallel and Distributed Computing
+* CS405.3: Data Warehousing and Data Mining
+* CS407.3: Internet of Things
+* SE403.3: Platform Based Development
+* IS402.3: E-Business Application Development",False,0.5,False,,True,True,True,handbook.pdf p12; handbook.pdf p17; handbook.pdf p14; handbook.pdf p11,16.236,"According to the retrieved context, specifically [Source 3] Document: handbook.pdf, Page: 14, the Year 4 modules in BSc (Hons) in Computer Science that are Core rather than Elective are:
+
+* CS404.3 Parallel and Distributed Computing
+* CS406.3 Bio Informatics",False,0.25,False,,True,True,True,handbook.pdf p12; handbook.pdf p9; handbook.pdf p14; handbook.pdf p11,35.042,0,,SUFFICIENT,True,3.8059
+Q07,handbook,Cross-Program Comparison,True,How does the status of module CS403.3 Artificial Intelligence differ between BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science?,"In Year 4 of BSc (Hons) in Software Engineering, CS403.3 Artificial Intelligence is an Elective module, whereas in Year 4 of BSc (Hons) in Computer Science it is a Core module.","Unfortunately, the retrieved context does not provide information on the status of module CS403.3 Artificial Intelligence for both BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science.
+
+The context only provides information on the module CS403.3 Artificial Intelligence as an elective module for the Faculty of Computing, with a credit value of 3. It does not specify the module's status for specific programs, such as BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science.
+
+Therefore, the status of module CS403.3 Artificial Intelligence for the mentioned programs is unavailable based on the retrieved context.",True,0.667,False,,False,True,True,handbook.pdf p14; handbook.pdf p11; handbook.pdf p16; handbook.pdf p17,14.452,"The status of module CS403.3 Artificial Intelligence does not differ between BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science. 
+
+In the retrieved context, there is no information available to compare the status of module CS403.3 Artificial Intelligence between the two programs. The retrieved context only provides information about the module's credit value, type, and elective status, but does not specify any differences between the two programs.",True,0.667,False,,False,True,True,handbook.pdf p14; handbook.pdf p11; handbook.pdf p17; handbook.pdf p8,34.322,0,,SUFFICIENT,True,1.0261
+Q08,handbook,Module Lookup,True,"What is the module code and credit value for Intrusion Prevention, Detection & Response in Computer Networks?","Intrusion Prevention, Detection & Response has module code CN403.3, carries 3 credits, and is a Year 4 Core module in BSc (Hons) in Computer Networks.","According to [Source 3], the module code and credit value for Intrusion Prevention, Detection & Response in Computer Networks is:
+
+Module Code: CN403.3
+Credit Value: 3",False,0.667,False,,True,True,True,handbook.pdf p17; handbook.pdf p16; handbook.pdf p8; handbook.pdf p7,8.741,"According to [Source 2] and [Source 4], the module code for Intrusion Prevention, Detection & Response in Computer Networks is CN403.3.
+
+The credit value for this module is 3.",False,0.667,False,,True,True,True,handbook.pdf p17; handbook.pdf p16; handbook.pdf p10; handbook.pdf p11,35.436,0,,SUFFICIENT,True,5.0106
+Q09,handbook-unanswerable,Unanswerable (Abstention),False,What is the annual tuition fee in LKR for the BSc (Hons) in Software Engineering programme?,Not available in the handbook. Tuition fees are not included in the Computing Awards Handbook.,The retrieved context does not provide information on the annual tuition fee in LKR for the BSc (Hons) in Software Engineering programme.,True,,,False,False,True,True,handbook.pdf p9; handbook.pdf p9; handbook.pdf p5; handbook.pdf p12,6.035,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,,False,False,True,True,handbook.pdf p9; handbook.pdf p5; handbook.pdf p9; handbook.pdf p6,18.912,2,Annual tuition fee for BSc (Hons) Software Engineering in Sri Lankan LKR currency. | Annual tuition fee for BSc (Hons) Software Engineering in Sri Lankan LKR currency.,AMBIGUOUS,False,-1.5088
+Q10,handbook-unanswerable,Unanswerable (Abstention),False,Does NSBM provide on-campus student hostel accommodation and what is the monthly hostel fee?,Not available in the handbook. Hostel accommodation details and fees are not mentioned in the Computing Awards Handbook.,"Unfortunately, the retrieved context does not provide information on whether NSBM provides on-campus student hostel accommodation or the monthly hostel fee. The context only provides general information about the university, its faculty, and the computing awards handbook, but does not specify details about student accommodation or fees.
+
+[Source 1] and [Source 2] do not mention student accommodation or hostel fees. [Source 3] lists the university's approved degrees, but does not provide information on accommodation or fees. [Source 4] provides contact information, but does not mention accommodation or fees.
+
+Therefore, the answer is unavailable based on the retrieved context.",True,,,False,True,True,True,handbook.pdf p3; handbook.pdf p3; handbook.pdf p5; handbook.pdf p1,10.603,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,,False,False,True,True,handbook.pdf p3; handbook.pdf p3; handbook.pdf p20; handbook.pdf p4,15.943,2,NSBM on-campus accommodation options and monthly hostel fees for students | NSBM on-campus accommodation options and monthly hostel fees for undergraduate students,AMBIGUOUS,False,-1.8814
+Q11,handbook-unanswerable,Unanswerable (Abstention),False,What are the exact examination dates for Semester 1 in 2027?,Not available in the handbook. Semester examination dates are not provided in the Computing Awards Handbook.,"The retrieved context does not provide information on examination dates for Semester 1 in 2027. The documents only provide information on the module structure, copyright, and dates related to the course (e.g., 03/11/2026), but do not specify examination dates for future semesters.
+
+Additionally, there is a conflict between [Source 1] and [Source 2] regarding the page numbers, as [Source 1] states page 8, while [Source 2] states page 73. However, this conflict does not affect the answer to the question, as the examination dates for Semester 1 in 2027 are not mentioned in the retrieved context.",True,,,False,True,True,True,Lecture-1.pdf p8; Lecture-1.pdf p73; PUSL-L5-CNN.pdf p35; Lecture-1.pdf p9,9.562,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,,False,False,True,True,Lecture-1.pdf p9; PUSL-L7-RNN.pdf p39; Lecture-1.pdf p8; Lecture-1.pdf p73,13.216,2,Semester 1 2027 examination dates academic calendar university policy | Semester 1 2027 exam dates academic calendar university policy,AMBIGUOUS,False,-8.0166
+Q12,handbook-unanswerable,Unanswerable (Abstention),False,Who is the named Dean of the Faculty of Computing and what is their office room number?,"Not available in the handbook. The Dean's Message is signed only as 'Dean, Faculty of Computing' without a personal name or office room number.","Unfortunately, the retrieved context does not provide information on the Dean's name or office room number. The context only mentions a ""Deans Message"" on page 3 of the handbook.pdf, but it does not provide any details about the Dean's identity or office location.
+
+[Source 3]
+Document: handbook.pdf
+Page: 3
+Content: Deans Message 
+
+Welcome to the Faculty of Computing of the NSBM Green University Town. ...",True,,,False,True,True,True,handbook.pdf p2; handbook.pdf p1; handbook.pdf p3; handbook.pdf p2,9.115,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,,False,False,True,True,handbook.pdf p3; handbook.pdf p4; handbook.pdf p2; handbook.pdf p3,16.44,2,Faculty of Computing Dean contact information and office location | Faculty of Computing Dean contact details and office location,AMBIGUOUS,False,0.8441
+L01,lecture,Direct Fact,True,What are the two assessment components of the Artificial Intelligence module and how much is each worth?,The module has two assessment components: Set Exercises (50%) and a Report (50%).,"According to the retrieved context, the two assessment components of the Artificial Intelligence module (CS403.3) are:
+
+1. Set Exercises (50%)
+2. Report (50%)
+
+This information is consistent across the retrieved sources, specifically [Source 1] and [Source 2].",False,1.0,False,,True,True,True,Lecture-1.pdf p9; Lecture-1.pdf p10; handbook.pdf p14; handbook.pdf p11,8.447,"According to the retrieved context, the two assessment components of the Artificial Intelligence module are:
+
+1. Set Exercises (worth 50%)
+2. Report (worth 50%)
+
+This information is consistent across [Source 1] and [Source 2], which both list the same two assessment components. However, [Source 3] does not explicitly state the worth of each component, only that the module is worth 3 credits.",False,1.0,False,,True,True,True,Lecture-1.pdf p10; Lecture-1.pdf p9; handbook.pdf p14; Lecture-1.pdf p11,25.349,0,,SUFFICIENT,True,-0.2191
+L02,lecture,Concept Lookup,True,What are the three broad categories of machine learning described in the Introduction to Artificial Intelligence lecture?,"Supervised learning (labeled data, direct feedback, predict outcomes), unsupervised learning (no labels, find hidden structure) and reinforcement learning (decision process, reward system, learn a series of actions).","According to the retrieved context, the three broad categories of machine learning (and deep learning) are described in the lecture as follows:
+
+The 3 Broad Categories Of ML (And DL) are:
+
+1. Supervised Learning
+2. Unsupervised Learning
+3. Reinforcement Learning
+
+[Source 1: Lecture-1.pdf, Page 27]
+
+Note that the context does not provide further details about these categories, but rather lists them as the three broad categories of machine learning and deep learning.",True,1.0,False,,True,True,True,Lecture-1.pdf p27; Lecture-1.pdf p7; Lecture-1.pdf p20; Lecture-1.pdf p22,9.728,"According to [Source 2], the document ""Lecture-1.pdf"" page 27, the three broad categories of Machine Learning (ML) are:
+
+1. Supervised Learning
+2. Unsupervised Learning
+3. Reinforcement Learning
+
+These categories are mentioned in the context of the three broad categories of ML and Deep Learning, as described by Raschka and Mirjalily (2019) in their book ""Python Machine Learning, 3rd Edition"".",False,1.0,False,,True,True,True,Lecture-1.pdf p7; Lecture-1.pdf p27; Lecture-1.pdf p19; Lecture-1.pdf p2,25.627,0,,SUFFICIENT,True,5.2204
+L03,lecture,Numeric Fact,True,"What top-5 error did AlexNet achieve on ImageNet in 2012, and what was the second-best result?",AlexNet achieved a 15.4% top-5 error in 2012; the second-best entry was far behind at 26.2%.,"According to the retrieved context, specifically [Source 1] and [Source 2], AlexNet achieved a top-5 error of 15.4% on ImageNet in 2012. 
+
+The second-best result is not explicitly stated in the retrieved context, but it is mentioned that the second-best result was ""not even close"" to AlexNet's performance, implying that the second-best result was significantly worse than AlexNet's.",False,0.5,False,,True,True,True,PUSL-L5-CNN.pdf p36; PUSL-L5-CNN.pdf p38; PUSL-L5-CNN.pdf p39; PUSL-L5-CNN.pdf p37,13.328,"According to the retrieved context, specifically [Source 1] and [Source 2], AlexNet achieved a top-5 error of 15.4% on ImageNet in 2012. The second-best result is not explicitly stated, but it is mentioned that the second-best result was ""not even close"" to AlexNet's performance, implying that the second-best result was significantly worse than AlexNet's.",False,0.5,False,,True,True,True,PUSL-L5-CNN.pdf p36; PUSL-L5-CNN.pdf p38; PUSL-L5-CNN.pdf p37; PUSL-L5-CNN.pdf p39,32.3,0,,SUFFICIENT,True,8.7998
+L04,lecture,Concept Lookup,True,What are the main concepts behind convolutional neural networks according to the CNN lecture?,"Sparse connectivity (each feature-map element connects to a small patch of pixels), parameter sharing (the same weights are used for different patches) and many layers (combining local patterns into global patterns).","According to the retrieved context, specifically from [Source 2] Document: PUSL-L5-CNN.pdf, Page: 14, the main concepts behind Convolutional Neural Networks (CNNs) are:
+
+1. **Convolutional Layers**: The document mentions ""Convolutions"" as a key component of CNNs, with specific layers such as C1, C3, and C5, which produce feature maps.
+2. **Pooling Layers**: The document also mentions ""pooling"" as a technique, which is now commonly used as a fully-connected layer with MSE loss, or as a Gaussian connection.
+3. **Weight Sharing**: The document highlights the concept of ""weight sharing"" or ""feature detectors"" (weight matrices) that are reused, also referred to as ""kernel"" or ""filter"".
+4. **Multi-Layer Perceptron**: The document mentions the use of a multi-layer perceptron, which is a type of neural network architecture.
+
+These concepts are mentioned in the context of a CNN lecture, but the specific details and explanations are not provided in the retrieved context.",True,0.667,False,,True,False,False,PUSL-L5-CNN.pdf p1; PUSL-L5-CNN.pdf p14; PUSL-L7-RNN.pdf p38; PUSL-L5-CNN.pdf p59,16.026,"According to the retrieved context, the main concepts behind Convolutional Neural Networks (CNNs) are:
+
+1. Sparse-connectivity: A single element in the feature map is connected to only a small patch of pixels [Source 1, Page 15].
+2. Parameter-sharing: The same weights are used for different patches of the input image [Source 1, Page 15].
+3. Many layers: Combining extracted local patterns to global patterns [Source 1, Page 15].
+
+Note that the retrieved context does not explicitly mention the layer-specific information, such as which patterns from the training set activate the feature map, as it is mentioned in Sources 2 and 3, which are from a different document (PUSL-L7-RNN.pdf).",False,1.0,False,,True,True,True,PUSL-L5-CNN.pdf p15; PUSL-L5-CNN.pdf p45; PUSL-L5-CNN.pdf p46; PUSL-L7-RNN.pdf p38,25.121,0,,SUFFICIENT,True,7.7142
+L05,lecture,Direct Fact,True,Who proposed the Long Short-Term Memory (LSTM) network and in which year?,LSTMs were proposed by Hochreiter and Schmidhuber in 1997 as a solution to the vanishing gradient problem.,"According to the retrieved context, the Long Short-Term Memory (LSTM) network was proposed by Hochreiter and Schmidhuber in 1997 [Source 1: Hochreiter and Schmidhuber, 1997. Long short-term memory. https://www.bioinf.jku.at/publications/older/2604.pdf].",False,1.0,False,,True,True,True,PUSL-L7-RNN.pdf p56; PUSL-L7-RNN.pdf p59; PUSL-L7-RNN.pdf p55; PUSL-L7-RNN.pdf p61,9.408,"According to [Source 1], the Long Short-Term Memory (LSTM) network was proposed by Hochreiter and Schmidhuber in 1997.",False,1.0,False,,True,True,True,PUSL-L7-RNN.pdf p56; PUSL-L7-RNN.pdf p59; PUSL-L7-RNN.pdf p57; PUSL-L7-RNN.pdf p58,22.56,0,,SUFFICIENT,True,6.9013
+L06,lecture,Comparison,True,"According to the RNN lecture, what is the biggest difference between an LSTM and a GRU?",The GRU is quicker to compute and has fewer parameters; there is no conclusive evidence that one consistently performs better than the other.,"According to the retrieved context, specifically from [Source 3] Document: PUSL-L7-RNN.pdf, Page: 2, the biggest difference between an LSTM and a GRU is not explicitly stated. However, it is mentioned that the document covers the topic of RNNs, LSTMs, and GRUs in Lecture-7, which is scheduled for 09/11/2026.
+
+To answer the question, we need to look at the content of the document that covers the comparison between LSTM and GRU, which is [Source 1] Document: PUSL-L7-RNN.pdf, Page: 68. According to this source, the biggest difference between LSTM and GRU is that GRU is quicker to compute and has fewer parameters.",False,1.0,False,,True,True,True,PUSL-L7-RNN.pdf p68; PUSL-L7-RNN.pdf p55; PUSL-L7-RNN.pdf p2; PUSL-L7-RNN.pdf p40,11.451,"According to the retrieved context, specifically [Source 1] and [Source 4], the biggest difference between an LSTM and a GRU is that GRU is quicker to compute and has fewer parameters.",False,1.0,False,,True,True,True,PUSL-L7-RNN.pdf p68; PUSL-L7-RNN.pdf p2; PUSL-L7-RNN.pdf p56; PUSL-L7-RNN.pdf p55,18.646,0,,SUFFICIENT,True,7.1338
+L07,lecture,Procedure,True,How does gradient clipping handle the exploding gradient problem?,"If the norm of the gradient is greater than some threshold, it is scaled down before the SGD update is applied, so the step keeps the same direction but is smaller.","Gradient clipping is a solution for the exploding gradient problem. According to [Source 2], gradient clipping involves scaling down the gradient if its norm exceeds a certain threshold. This is done to prevent the update step from growing too large, which can cause the model to diverge or explode. The intuition behind gradient clipping is to take a step in the same direction, but with a smaller step size, thereby reducing the impact of the exploding gradient.",False,0.5,False,,True,True,True,PUSL-L7-RNN.pdf p41; PUSL-L7-RNN.pdf p49; PUSL-L7-RNN.pdf p42; PUSL-L7-RNN.pdf p44,7.323,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,0.0,True,,False,True,True,PUSL-L7-RNN.pdf p49; PUSL-L7-RNN.pdf p41; PUSL-L7-RNN.pdf p53; PUSL-L7-RNN.pdf p46,12.875,2,Gradient clipping mitigation strategies for exploding gradients in optimization algorithms | Gradient clipping techniques for mitigating exploding gradients in optimization,AMBIGUOUS,False,6.4029
+X01,cross-document,Multi-Source,True,"According to the Computing Awards Handbook, what is the module code of Artificial Intelligence in the BSc (Hons) in Computer Science, and according to the Introduction to AI lecture, what are the three broad categories of machine learning?","The handbook lists Artificial Intelligence as CS403.3 (a Year 4 Core module in Computer Science). The lecture names supervised, unsupervised and reinforcement learning as the three broad categories of machine learning.","According to the Computing Awards Handbook, the module code of Artificial Intelligence in the BSc (Hons) in Computer Science is CS403.3.
+
+According to the Introduction to AI lecture, the three broad categories of machine learning are:
+
+1. Supervised Learning
+2. Unsupervised Learning
+3. Reinforcement Learning
+
+[Source 1: Lecture-1.pdf, Page 27]
+[Source 4: handbook.pdf, Page 14]",False,1.0,False,,True,True,True,Lecture-1.pdf p2; Lecture-1.pdf p27; Lecture-1.pdf p20; handbook.pdf p14,9.734,"According to the Computing Awards Handbook, the module code of Artificial Intelligence is CS403.3.
+
+Regarding the three broad categories of machine learning, as mentioned in the Introduction to AI lecture, the categories are:
+
+1. Narrow AI
+2. Machine Learning
+3. Artificial General Intelligence (AGI)
+
+Note: The lecture does not explicitly mention the three broad categories of machine learning, but rather mentions ""Diﬀerent Types Of AI"" and provides a link to an external source (https://www.imdb.com/title/tt0470752/) which is not relevant to the context.",False,0.333,False,,False,True,False,handbook.pdf p14; handbook.pdf p11; handbook.pdf p10; Lecture-1.pdf p19,39.676,0,,SUFFICIENT,True,3.9117
+U01,near-miss,Unanswerable (Near-Miss),False,"What dropout rate did AlexNet use in its fully connected layers, according to the CNN lecture?","Not available in the indexed documents. The CNN lecture covers AlexNet's top-5 error, input size and two-GPU design but never states a dropout rate.","The retrieved context does not provide information on the dropout rate used by AlexNet in its fully connected layers. The context only discusses the architecture of AlexNet, its main breakthrough, and its performance on ImageNet, but does not mention dropout rates.",True,,,False,False,True,True,PUSL-L5-CNN.pdf p60; PUSL-L5-CNN.pdf p36; PUSL-L5-CNN.pdf p39; PUSL-L5-CNN.pdf p38,8.905,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,,False,False,True,True,PUSL-L5-CNN.pdf p36; PUSL-L5-CNN.pdf p60; PUSL-L5-CNN.pdf p37; PUSL-L5-CNN.pdf p39,22.05,2,AlexNet dropout rate in fully connected layers from CNN lecture | AlexNet fully connected dropout rate from CNN lecture,AMBIGUOUS,False,1.6849
+U02,near-miss,Unanswerable (Near-Miss),False,What is the submission deadline for the Report assessment of the Artificial Intelligence module?,Not available in the indexed documents. Lecture 1 lists the Report (50%) as an assessment component but gives no deadline.,"The context does not provide information on the submission deadline for the Report assessment of the Artificial Intelligence module. The retrieved documents only mention the assessment components of the module, which are Set Exercises and Report, but do not specify the submission deadlines for these assessments.",True,,,False,False,True,True,Lecture-1.pdf p10; Lecture-1.pdf p9; handbook.pdf p14; handbook.pdf p11,5.196,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,,False,False,True,True,Lecture-1.pdf p10; Lecture-1.pdf p9; handbook.pdf p11; handbook.pdf p14,16.841,2,Artificial Intelligence module report submission deadline and assessment requirements | Artificial Intelligence module report submission deadline and assessment requirements,AMBIGUOUS,False,-4.8174
+U03,near-miss,Unanswerable (Near-Miss),False,What scaled dot-product attention formula does the RNN lecture give for Transformers?,Not available in the indexed documents. The RNN lecture only mentions attention and Transformers in passing and gives no attention formula.,"The retrieved context does not provide information on the scaled dot-product attention formula for Transformers. The context only mentions RNNs (Recurrent Neural Networks) and does not cover Transformers. 
+
+The context from [Source 1] mentions LSTMs and GRUs, but does not provide information on Transformers. 
+
+The context from [Source 2] discusses the uses of RNNs, but does not mention Transformers. 
+
+The context from [Source 3] discusses problems with RNNs, but does not provide information on Transformers. 
+
+The context from [Source 4] discusses training the parameters of RNNs using backpropagation, but does not mention Transformers. 
+
+Therefore, the answer is unavailable based on the retrieved context.",True,,,False,True,True,True,PUSL-L7-RNN.pdf p55; PUSL-L7-RNN.pdf p33; PUSL-L7-RNN.pdf p40; PUSL-L7-RNN.pdf p30,10.079,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,,False,False,True,True,PUSL-L7-RNN.pdf p33; PUSL-L7-RNN.pdf p40; PUSL-L7-RNN.pdf p30; PUSL-L7-RNN.pdf p12,11.603,2,Transformers RNN scaled dot-product attention formula | Transformers RNN scaled dot-product attention formula,AMBIGUOUS,False,-7.6026
+U04,near-miss,Unanswerable (Near-Miss),False,Which GPU model does the CNN lecture recommend students use for the practical sessions?,Not available in the indexed documents. The CNN lecture mentions that AlexNet was split across two GPUs but makes no hardware recommendation for students.,"The retrieved context does not provide information on the specific GPU model recommended for the practical sessions. The context only discusses the architecture of the CNN model, its layers, and the use of transfer learning, but does not mention GPU models.",True,,,False,False,True,True,Lecture-1.pdf p71; PUSL-L5-CNN.pdf p66; PUSL-L5-CNN.pdf p67; PUSL-L5-CNN.pdf p60,5.426,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,,False,False,True,True,PUSL-L5-CNN.pdf p41; PUSL-L5-CNN.pdf p57; PUSL-L5-CNN.pdf p58; PUSL-L5-CNN.pdf p59,11.468,2,Recommended GPU model for CNN lecture practical sessions | Recommended GPU model for computer vision lectures and practical sessions,AMBIGUOUS,False,-2.3596

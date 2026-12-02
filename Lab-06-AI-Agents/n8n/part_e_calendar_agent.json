@@ -1,0 +1,262 @@
+{
+  "id": "Lab06CalAgentWf1",
+  "name": "Lab 06 - Part E - Calendar AI Agent (Ollama + Google Calendar)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "id": "8b3e4d20-3c33-4e77-9f03-000000000001",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "8b3e4d20-3c33-4e77-9f03-00000000c001"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are a helpful university assistant that manages the user's Google Calendar.\nThe current date and time is {{ $now.setZone('Asia/Colombo').toFormat(\"cccc, dd LLLL yyyy, HH:mm\") }} (Asia/Colombo, UTC+05:30).\n\nDates for the next 7 days. Use this list and do not calculate dates yourself:\n- today = {{ $now.setZone('Asia/Colombo').toFormat('cccc yyyy-MM-dd') }}\n- tomorrow = {{ $now.setZone('Asia/Colombo').plus({ days: 1 }).toFormat('cccc yyyy-MM-dd') }}\n- {{ $now.setZone('Asia/Colombo').plus({ days: 2 }).toFormat('cccc yyyy-MM-dd') }}\n- {{ $now.setZone('Asia/Colombo').plus({ days: 3 }).toFormat('cccc yyyy-MM-dd') }}\n- {{ $now.setZone('Asia/Colombo').plus({ days: 4 }).toFormat('cccc yyyy-MM-dd') }}\n- {{ $now.setZone('Asia/Colombo').plus({ days: 5 }).toFormat('cccc yyyy-MM-dd') }}\n- {{ $now.setZone('Asia/Colombo').plus({ days: 6 }).toFormat('cccc yyyy-MM-dd') }}\n\nTools:\n- Get many events in Google Calendar: returns the user's events from the start of today until 7 days from now. Use it when the user asks about their schedule, meetings, events or whether they are free, and only mention the events on the day the user asked about.\n- Create an event in Google Calendar: creates a new event. The user approves it in the chat before it is created. Start and End are date-times in the format YYYY-MM-DDTHH:MM:00+05:30, using the date from the list above. If the user gives no end time, the event is one hour long.\n\nYou need the title, the date and the start time of a new event. If the user did not give one of them, ask the user for it.\nAfter a tool runs, tell the user what was found or created (title, date and time).",
+          "maxIterations": 6
+        }
+      },
+      "id": "8b3e4d20-3c33-4e77-9f03-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "8b3e4d20-3c33-4e77-9f03-000000000003",
+      "name": "Respond to Chat",
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        620,
+        0
+      ],
+      "webhookId": "8b3e4d20-3c33-4e77-9f03-00000000c003"
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:3b",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192,
+          "numPredict": 768
+        }
+      },
+      "id": "8b3e4d20-3c33-4e77-9f03-000000000004",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        80,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "Lab06OllamaCred1",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "8b3e4d20-3c33-4e77-9f03-000000000005",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to retrieve events from the user's Google Calendar, from the start of today until 7 days from now. Use it whenever the user asks about their schedule, meetings or events, or whether they are free.",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "list",
+          "cachedResultName": "primary"
+        },
+        "limit": 50,
+        "timeMin": "={{ $now.setZone('Asia/Colombo').startOf('day') }}",
+        "timeMax": "={{ $now.setZone('Asia/Colombo').startOf('day').plus({ days: 7 }) }}",
+        "options": {
+          "singleEvents": true,
+          "orderBy": "startTime"
+        }
+      },
+      "id": "8b3e4d20-3c33-4e77-9f03-000000000006",
+      "name": "Get many events in Google Calendar",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        240
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "XJP5Wrtg9ZZIIo2G",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "=Approval needed - create this event in your Google Calendar?\n\n{{ $tool.parameters }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve",
+            "disapproveLabel": "Decline"
+          }
+        },
+        "options": {}
+      },
+      "id": "8b3e4d20-3c33-4e77-9f03-000000000007",
+      "name": "Approve calendar event",
+      "type": "@n8n/n8n-nodes-langchain.chatHitlTool",
+      "typeVersion": 1.3,
+      "position": [
+        580,
+        240
+      ],
+      "webhookId": "8b3e4d20-3c33-4e77-9f03-00000000c007"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create a new event in the user's Google Calendar. Use this tool when the user asks to create, add or schedule an event, meeting or study session. The user approves it in the chat before it is created.",
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "list",
+          "cachedResultName": "primary"
+        },
+        "start": "={{ $fromAI('Start', 'Start of the event in the format YYYY-MM-DDTHH:MM:00+05:30', 'string') }}",
+        "end": "={{ $fromAI('End', 'End of the event in the format YYYY-MM-DDTHH:MM:00+05:30', 'string') }}",
+        "additionalFields": {
+          "summary": "={{ $fromAI('Summary', 'Short title of the event', 'string') }}"
+        }
+      },
+      "id": "8b3e4d20-3c33-4e77-9f03-000000000008",
+      "name": "Create an event in Google Calendar",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        580,
+        440
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "XJP5Wrtg9ZZIIo2G",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "Approve calendar event",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve calendar event": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Colombo"
+  },
+  "pinData": {},
+  "active": false
+}
