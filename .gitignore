@@ -22,3 +22,11 @@ __MACOSX/
 
 # Reference materials (not part of individual submission)
 friend's/
+
+# Local vector database cache
+chroma_db/
+*/chroma_db/
+
+# Local IDE / type-checker settings
+.vscode/
+pyrefly.toml

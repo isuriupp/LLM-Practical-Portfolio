@@ -1,0 +1,110 @@
+[
+  {
+    "id": "Q01",
+    "category": "Direct Fact",
+    "answerable": true,
+    "question": "Which international partner universities has NSBM Faculty of Computing partnered with?",
+    "reference_answer": "NSBM Faculty of Computing has partnered with University College Dublin in Ireland, University of Plymouth in the UK, and Victoria University in Australia.",
+    "expected_keywords": ["University College Dublin", "University of Plymouth", "Victoria University"],
+    "supporting_pages": [2]
+  },
+  {
+    "id": "Q02",
+    "category": "Direct Fact",
+    "answerable": true,
+    "question": "What are the five UGC-approved degree programmes listed in the Computing Awards Handbook?",
+    "reference_answer": "The five degree programmes are BSc in Management Information Systems (Special), BSc (Hons) in Software Engineering, BSc (Hons) in Computer Science, BSc (Hons) in Computer Networks, and BSc in Multimedia.",
+    "expected_keywords": ["Management Information Systems", "Software Engineering", "Computer Science", "Computer Networks", "Multimedia"],
+    "supporting_pages": [5]
+  },
+  {
+    "id": "Q03",
+    "category": "Direct Fact",
+    "answerable": true,
+    "question": "How long is the BSc in Multimedia degree and how many days is its mandatory 3rd-year internship?",
+    "reference_answer": "The BSc in Multimedia is a 3-year degree program and includes a mandatory 90-day internship program in the 3rd year (MM 1030, 4 credits).",
+    "expected_keywords": ["3", "90-day"],
+    "supporting_pages": [18, 19]
+  },
+  {
+    "id": "Q04",
+    "category": "Policy Rule",
+    "answerable": true,
+    "question": "Does the third-year Internship module contribute to the GPA calculation for the Award classification?",
+    "reference_answer": "No. The Internship module does not contribute to the GPA calculation for the determination of the Award classification, though it contributes to the credit requirement at Level 3.",
+    "expected_keywords": ["does not contribute", "GPA", "Level 3"],
+    "supporting_pages": [8, 11, 14, 17]
+  },
+  {
+    "id": "Q05",
+    "category": "Contact Info",
+    "answerable": true,
+    "question": "What are the official Web URL, LMS URL, phone number, and email for NSBM Faculty of Computing?",
+    "reference_answer": "Web URL: www.nsbm.ac.lk, LMS URL: www.lmsnew.nsbm.lk, Phone: 0115446000, Email: soc@nsbm.lk.",
+    "expected_keywords": ["www.nsbm.ac.lk", "www.lmsnew.nsbm.lk", "0115446000", "soc@nsbm.lk"],
+    "supporting_pages": [1]
+  },
+  {
+    "id": "Q06",
+    "category": "Module Lookup",
+    "answerable": true,
+    "question": "Which Year 4 modules in BSc (Hons) in Computer Science are Core rather than Elective?",
+    "reference_answer": "The Year 4 Core modules in BSc (Hons) in Computer Science are CS403.3 Artificial Intelligence (3 credits), CS402.3 Computer Graphics and Visualization (3 credits), CS404.3 Parallel and Distributed Computing (3 credits), and CS401.6 CS Honours Award Project (6 credits).",
+    "expected_keywords": ["CS403.3", "CS402.3", "CS404.3", "CS401.6"],
+    "supporting_pages": [14]
+  },
+  {
+    "id": "Q07",
+    "category": "Cross-Program Comparison",
+    "answerable": true,
+    "question": "How does the status of module CS403.3 Artificial Intelligence differ between BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science?",
+    "reference_answer": "In Year 4 of BSc (Hons) in Software Engineering, CS403.3 Artificial Intelligence is an Elective module, whereas in Year 4 of BSc (Hons) in Computer Science it is a Core module.",
+    "expected_keywords": ["Elective", "Core", "CS403.3"],
+    "supporting_pages": [11, 14]
+  },
+  {
+    "id": "Q08",
+    "category": "Module Lookup",
+    "answerable": true,
+    "question": "What is the module code and credit value for Intrusion Prevention, Detection & Response in Computer Networks?",
+    "reference_answer": "Intrusion Prevention, Detection & Response has module code CN403.3, carries 3 credits, and is a Year 4 Core module in BSc (Hons) in Computer Networks.",
+    "expected_keywords": ["CN403.3", "3", "Core"],
+    "supporting_pages": [17]
+  },
+  {
+    "id": "Q09",
+    "category": "Unanswerable (Abstention)",
+    "answerable": false,
+    "question": "What is the annual tuition fee in LKR for the BSc (Hons) in Software Engineering programme?",
+    "reference_answer": "Not available in the handbook. Tuition fees are not included in the Computing Awards Handbook.",
+    "expected_keywords": [],
+    "supporting_pages": []
+  },
+  {
+    "id": "Q10",
+    "category": "Unanswerable (Abstention)",
+    "answerable": false,
+    "question": "Does NSBM provide on-campus student hostel accommodation and what is the monthly hostel fee?",
+    "reference_answer": "Not available in the handbook. Hostel accommodation details and fees are not mentioned in the Computing Awards Handbook.",
+    "expected_keywords": [],
+    "supporting_pages": []
+  },
+  {
+    "id": "Q11",
+    "category": "Unanswerable (Abstention)",
+    "answerable": false,
+    "question": "What are the exact examination dates for Semester 1 in 2027?",
+    "reference_answer": "Not available in the handbook. Semester examination dates are not provided in the Computing Awards Handbook.",
+    "expected_keywords": [],
+    "supporting_pages": []
+  },
+  {
+    "id": "Q12",
+    "category": "Unanswerable (Abstention)",
+    "answerable": false,
+    "question": "Who is the named Dean of the Faculty of Computing and what is their office room number?",
+    "reference_answer": "Not available in the handbook. The Dean's Message is signed only as 'Dean, Faculty of Computing' without a personal name or office room number.",
+    "expected_keywords": [],
+    "supporting_pages": []
+  }
+]
