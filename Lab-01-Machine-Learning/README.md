@@ -51,17 +51,72 @@ All eight lab sheet tasks were implemented and executed in [Lab01_Sentiment_Anal
 
 ### 4.3 Visual Evidence
 
-#### Sentiment Distribution
+Screenshots are taken from the executed notebook in VS Code (kernel: *Python (NLP TensorFlow)*, Python 3.11) and grouped by lab sheet task.
+
+#### Environment Setup
+![Libraries loaded](./screenshots/05-libraries-loaded.png)
+
+*Figure 1: All required libraries imported successfully on the Python (NLP TensorFlow) kernel, with 198 NLTK English stopwords loaded.*
+
+#### Task 1 — Download and Load the Dataset
+![Dataset loaded](./screenshots/06-dataset-loaded.png)
+
+*Figure 2: Amazon, IMDb, and Yelp files loaded as 1,000 rows each, combined into a 3,000-row dataset with no missing values and 1,500 sentences per class.*
+
 ![Sentiment Distribution](./screenshots/01-sentiment-distribution.png)
 
-#### Top Words Comparison (Positive vs. Negative)
+*Figure 3: Balanced sentiment distribution overall and across each review source.*
+
+#### Task 2 — Basic Text Preprocessing
+![Text preprocessing](./screenshots/07-text-preprocessing.png)
+
+*Figure 4: The `clean_text()` function applied step by step (lowercase → remove punctuation → normalise whitespace), with original and cleaned text compared side by side.*
+
+#### Task 3 — Exploratory Text Analysis
+![Sample reviews](./screenshots/08-sample-reviews.png)
+
+*Figure 5: Five random positive and five random negative reviews (`random_state=42`).*
+
+![Word frequency](./screenshots/09-word-frequency.png)
+
+*Figure 6: Most frequent words with and without stopwords, and average review length per class (~11.7 words for both).*
+
 ![Top Words Comparison](./screenshots/02-top-words-comparison.png)
 
-#### Model Performance Comparison (BOW vs. TF-IDF)
+*Figure 7: Top 15 non-stopword terms in positive vs. negative reviews.*
+
+#### Task 4 — Dataset Split
+![Train-test split](./screenshots/10-train-test-split.png)
+
+*Figure 8: Stratified 80/20 split giving 2,400 training and 600 testing samples, both 50% positive.*
+
+#### Task 5 — BOW and TF-IDF Representations
+![BOW and TF-IDF shapes](./screenshots/11-bow-tfidf-shapes.png)
+
+*Figure 9: `CountVectorizer` and `TfidfVectorizer` fitted on the training set only, producing (2400, 4645) training and (600, 4645) testing matrices.*
+
+#### Task 6 — Model Training
+![Model training results](./screenshots/12-model-training-results.png)
+
+*Figure 10: Logistic Regression, Linear SVM, and Multinomial NB trained on both feature sets, with all six combinations ranked by F1-score.*
+
+#### Task 7 — Evaluation
+![Classification report](./screenshots/13-classification-report.png)
+
+*Figure 11: Metric comparison chart, classification report, and confusion matrix for the best model, Linear SVM (TF-IDF).*
+
 ![Model Comparison](./screenshots/03-model-comparison.png)
 
-#### Confusion Matrix — Linear SVM (TF-IDF)
+*Figure 12: Accuracy, Precision, Recall, and F1-score across all six model and feature combinations.*
+
 ![Confusion Matrix](./screenshots/04-confusion-matrix.png)
+
+*Figure 13: Confusion matrix for Linear SVM (TF-IDF): 238 true negatives, 257 true positives, 62 false positives, 43 false negatives.*
+
+#### Task 8 — New Sentence Inference
+![New sentence predictions](./screenshots/14-new-sentence-predictions.png)
+
+*Figure 14: `predict_sentiment()` on unseen sentences. "Not bad at all, the food was actually very tasty!" is wrongly predicted Negative, which shows the unigram negation limitation.*
 
 ## 5. Observations
 
