@@ -1,0 +1,135 @@
+################ DEMO 1 - CONVERSATION WITHOUT MEMORY ################
+
+========================================
+ STUDENT AI AGENT - NO MEMORY (baseline)
+ Model: llama3.2:3b
+========================================
+Type 'exit' to quit.
+
+You: My name is Alex.
+
+Agent: Hi Alex! It's nice to meet you. How can I help you today?
+
+You: What is my name?
+
+Agent: I don't know, I'm a new AI agent and I don't have any information about you.
+
+Goodbye!
+
+################ DEMO 2 - CONVERSATION WITH MEMORY (session 1) ################
+[MEMORY] Long-term SQLite memory cleared.
+
+========================================
+ INTELLIGENT STUDENT AI AGENT
+ SHORT-TERM MEMORY
+ LONG-TERM SQLITE MEMORY
+ WORKING MEMORY
+========================================
+Type 'exit' to quit.
+
+You: My name is Alex.
+
+[NEW MEMORIES DETECTED]
+[SAVED] The student's name is Alex.
+
+[ROUTER] Personal statement - saved to memory, replying without tools.
+
+[SHORT-TERM MEMORY] Conversation updated.
+
+Agent: Hi Alex, thanks for sharing your name with me!
+
+You: What is my name?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_student_memory
+[TOOL ARGUMENTS] {'query': 'What is my name?'}
+[TOOL RESULT] Memories found:
+- The student's name is Alex.
+
+[WORKING MEMORY] 1 tool observation(s) used for this task - cleared.
+
+[SHORT-TERM MEMORY] Conversation updated.
+
+Agent: You told me your name is Alex.
+
+You: I am a 3rd year Computer Science student and I enjoy machine learning.
+
+[NEW MEMORIES DETECTED]
+[SAVED] The student is in year 3.
+[SAVED] The student studies Computer Science.
+[SAVED] The student enjoys machine learning.
+
+[ROUTER] Personal statement - saved to memory, replying without tools.
+
+[SHORT-TERM MEMORY] Conversation updated.
+
+Agent: It sounds like you're really passionate about machine learning, and I'm happy to chat with you about it!
+
+You: Calculate 45 * 12
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] calculator
+[TOOL ARGUMENTS] {'expression': '45 * 12'}
+[TOOL RESULT] 45 * 12 = 540
+
+[WORKING MEMORY] 1 tool observation(s) used for this task - cleared.
+
+[SHORT-TERM MEMORY] Conversation updated.
+
+Agent: The result of 45 * 12 is 540.
+
+Goodbye!
+
+################ DEMO 3 - NEW SESSION: recall from LONG-TERM SQLITE MEMORY ################
+
+========================================
+ INTELLIGENT STUDENT AI AGENT
+ SHORT-TERM MEMORY
+ LONG-TERM SQLITE MEMORY
+ WORKING MEMORY
+========================================
+Type 'exit' to quit.
+
+You: What is my name?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_student_memory
+[TOOL ARGUMENTS] {'query': 'What is my name?'}
+[TOOL RESULT] Memories found:
+- The student's name is Alex.
+
+[WORKING MEMORY] 1 tool observation(s) used for this task - cleared.
+
+[SHORT-TERM MEMORY] Conversation updated.
+
+Agent: Your name is Alex.
+
+You: What do I study and what do I enjoy?
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_student_memory
+[TOOL ARGUMENTS] {'query': 'What do I study and what do I enjoy?'}
+[TOOL RESULT] Memories found:
+- The student enjoys machine learning.
+- The student studies Computer Science.
+
+[WORKING MEMORY] 1 tool observation(s) used for this task - cleared.
+
+[SHORT-TERM MEMORY] Conversation updated.
+
+Agent: You study Computer Science and enjoy machine learning.
+
+Goodbye!
+
+
+LONG-TERM SQLITE MEMORY (student_memory.db) - 4 row(s)
+ id | category   | updated_at          | content
+--------------------------------------------------------------------------------
+ 18 | name       | 2026-12-02T12:38:26 | The student's name is Alex.
+ 19 | year       | 2026-12-02T12:38:34 | The student is in year 3.
+ 20 | programme  | 2026-12-02T12:38:34 | The student studies Computer Science.
+ 21 | interest   | 2026-12-02T12:38:34 | The student enjoys machine learning.

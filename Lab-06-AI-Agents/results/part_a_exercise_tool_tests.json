@@ -1,0 +1,79 @@
+[
+  {
+    "no": 1,
+    "query": "Calculate 25 × 4",
+    "expected_tool": "open_calculator",
+    "selected_tool": "open_calculator",
+    "arguments": {
+      "expression": "25*4"
+    },
+    "tool_result": "Entered 25*4 into Windows Calculator. Result = 100",
+    "agent_answer": "The result of 25 × 4 is 100.",
+    "latency_sec": 4.43,
+    "passed": true
+  },
+  {
+    "no": 2,
+    "query": "What is the date today?",
+    "expected_tool": "get_current_datetime",
+    "selected_tool": "get_current_datetime",
+    "arguments": {},
+    "tool_result": "Today is Wednesday, 02 December 2026. The local time is 12:21:35 (UTC+05:30).",
+    "agent_answer": "The current date is Wednesday, December 2, 2026.",
+    "latency_sec": 6.23,
+    "passed": true
+  },
+  {
+    "no": 3,
+    "query": "Open Notepad and write Hello Students",
+    "expected_tool": "open_notepad",
+    "selected_tool": "open_notepad",
+    "arguments": {
+      "text": "Hello Students"
+    },
+    "tool_result": "Opened Notepad (agent_note_20261202_122142.txt) and wrote: Hello Students",
+    "agent_answer": "The text \"Hello Students\" is now in Notepad.",
+    "latency_sec": 8.12,
+    "passed": true
+  },
+  {
+    "no": 4,
+    "query": "Find all PDF files in C:\\Users\\user\\yr3\\assingments\\LLM-Practical-Portfolio\\Lab-06-AI-Agents",
+    "expected_tool": "search_files",
+    "selected_tool": "search_files",
+    "arguments": {
+      "directory": "C:\\Users\\user\\yr3\\assingments\\LLM-Practical-Portfolio\\Lab-06-AI-Agents",
+      "extension": "pdf"
+    },
+    "tool_result": "Found 1 file(s) in C:\\Users\\user\\yr3\\assingments\\LLM-Practical-Portfolio\\Lab-06-AI-Agents:\n- C:\\Users\\user\\yr3\\assingments\\LLM-Practical-Portfolio\\Lab-06-AI-Agents\\Lab sheet 6.pdf",
+    "agent_answer": "It seems you're looking for PDF files in a specific folder. The search_files tool found one PDF file: Lab sheet 6.pdf.",
+    "latency_sec": 9.47,
+    "passed": true
+  },
+  {
+    "no": 5,
+    "query": "Create a file called test.txt in C:\\Users\\user\\yr3\\assingments\\LLM-Practical-Portfolio\\Lab-06-AI-Agents with Hello World",
+    "expected_tool": "create_text_file",
+    "selected_tool": "create_text_file",
+    "arguments": {
+      "directory": "C:\\Users\\user\\yr3\\assingments\\LLM-Practical-Portfolio\\Lab-06-AI-Agents",
+      "filename": "test.txt",
+      "content": "Hello World"
+    },
+    "tool_result": "Created C:\\Users\\user\\yr3\\assingments\\LLM-Practical-Portfolio\\Lab-06-AI-Agents\\test.txt containing: Hello World",
+    "agent_answer": "The file \"test.txt\" has been created in the specified directory with the given content.",
+    "latency_sec": 9.59,
+    "passed": true
+  },
+  {
+    "no": 6,
+    "query": "Show my computer specifications",
+    "expected_tool": "get_system_info",
+    "selected_tool": "get_system_info",
+    "arguments": {},
+    "tool_result": "Operating system: Windows 11 (version 10.0.26300, AMD64)\nProcessor: 13th Gen Intel(R) Core(TM) i7-13650HX\nCPU cores: 14 physical / 20 logical\nMemory (RAM): 15.6 GB total, 0.7 GB available (95% in use)",
+    "agent_answer": "Your computer is running Windows 11, a 64-bit operating system, with an Intel Core i7-13650HX processor, 14 physical and 20 logical CPU cores, and 15.6 GB of RAM.",
+    "latency_sec": 7.32,
+    "passed": true
+  }
+]

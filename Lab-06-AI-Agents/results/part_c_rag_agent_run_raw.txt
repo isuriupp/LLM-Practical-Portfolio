@@ -1,0 +1,127 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|##########| 105/105 [00:00<00:00, 3229.79it/s]
+
+========================================
+ RAG-POWERED STUDENT AI AGENT
+ SHORT-TERM MEMORY
+ LONG-TERM SQLITE MEMORY
+ WORKING MEMORY
+ UNIVERSITY KNOWLEDGE BASE (Lab 05 RAG)
+========================================
+Type 'exit' to quit.
+
+You: Hi, I'm Alex, a 3rd year Computer Science student.
+
+[NEW MEMORIES DETECTED]
+[SAVED] The student's name is Alex.
+[SAVED] The student is in year 3.
+[SAVED] The student studies Computer Science.
+
+[ROUTER] Personal statement - saved to memory, replying without tools.
+
+[SHORT-TERM MEMORY] Conversation updated.
+
+Agent: Hi Alex, thanks for sharing that with me! I've got your info saved, so feel free to chat with me anytime.
+
+You: what are the main subject in Computer science degree program
+
+[MEMORY] No new information to save.
+
+[TOOL SELECTED] search_university_knowledge
+[TOOL ARGUMENTS] {'query': 'Computer science degree program main subjects'}
+
+[EXECUTING] Searching university knowledge for: 'Computer science degree program main modules'...
+[TOOL RESULT] Best matching table rows (Module Code | Module Name | Credits | Type):
+CS101.3 | Introduction to Computer Science | 3 credits | Core
+
+Source: data\COMPUTING AWARD HANDBOOK_MOHE (2).pdf, Page: 13 | Section: Bachelor of Science (Honours) in Computer Science
+Program Content: */**
+YEAR 01
+YEAR 02
+Module Code | Module Name | Credits | Type
+MA201.3 | Statistics for Computing | 3 credits | Core
+SE201.3 | Systems Analysis and Design | 3 credits | Core
+SE204.3 | Development of Enterprise Applications I | 3 credits | Core
+SE205.3 | Software Architecture | 3 credits | Core
+CS202.3 | Systems Fundamentals | 3 credits | Core
+SE202.3 | Introduction to Software Engineering | 3 credits | Core
+CN201.3 | Computer Networks | 3 credits | Core
+SE206.3 | Human Computer Interaction | 3 credits | Core
+CS203.3 | Algorithms and Complexity | 3 credits | Core
+CS201.3 | Operating Systems | 3 credits | Core
+YEAR 03
+Module Code | Module Name | Credits | Type
+CS304.3 | Advanced Database Management Systems | 3 credits | Core
+SE303.3 | Mobile Application Development | 3 credits | Elective
+SE305.6 | Internship# | 6 credits | Core
+SE307.3 | Social Issues and Professional Practice | 3 credits | Core
+MA301.3 | Advanced Mathematics for Computing | 3 credits | Core
+CS303.3 | Computational Theory | 3 credits | Core
+CS305.3
+
+Source: data\COMPUTING AWARD HANDBOOK_MOHE (2).pdf, Page: 13 | Section: Bachelor of Science (Honours) in Computer Science
+3
+Core
+MA301.3 | Advanced Mathematics for Computing | 3 credits | Core
+CS303.3 | Computational Theory | 3 credits | Core
+CS305.3 | Programming Languages and Compiler Design | 3 credits | Core
+CN302.3 | Wireless Technologies and Network Programming | 3 credits | Elective
+CS306.3 | Information Assurance and Security | 3 credits | Core
+SE308.3 | Software Process Management | 3 credits | Elective
+CS302.3 | Cryptography | 3 credits | Elective
+Module Code | Module Name | Credits | Type
+CS101.3 | Introduction to Computer Science | 3 credits | Core
+MA101.3 | Mathematics for Computing | 3 credits | Core
+CS102.3 | Programming in C | 3 credits | Core
+CS103.3 | Professional Development | 3 credits | Core
+CN101.3 | Data Communication and Networks | 3 credits | Core
+SE101.3 | Object Oriented Programming with Java | 3 credits | Core
+CS106.3 | Algorithms and Data Structures | 3 credits | Core
+CS104.3 | Computer Architecture | 3 credits | Core
+CS105.3 | Database Management Systems | 3 credits | Core
+SE102.3 | Web Based Application Development | 3 credits | Core
+
+Source: data\COMPUTING AWARD HANDBOOK_MOHE (2).pdf, Page: 14 | Section: Bachelor of Science (Honours) in Computer Science
+YEAR 04
+Module Code | Module Name | Credits | Type
+BS401.3 | Business Policy and Strategy | 3 credits | Elective
+BS402.3 | Entrepreneurship | 3 credits | Elective
+SE402.3 | Development of Enterprise Applications II | 3 credits | Elective
+CS403.3 | Artificial Intelligence | 3 credits | Core
+CS408.3 | Embedded Systems | 3 credits | Elective
+CS402.3 | Computer Graphics and Visualization | 3 credits | Core
+CS404.3 | Parallel and Distributed Computing | 3 credits | Core
+CS405.3 | Data Warehousing and Data Mining | 3 credits | Elective
+CS407.3 | Internet of Things | 3 credits | Elective
+SE403.3 | Platform Based Development | 3 credits | Elective
+SE404.3 | Agent Based Systems | 3 credits | Elective
+CS401.6 | CS Honours Award Project | 6 credits | Core
+CS406.3 | Bio Informatics | 3 credits | Elective
+# Internship module does not contribute to the GPA calculation for the determination of the Award classification but contributes
+to the credit requirement at Level 3.
+* Course content may update periodically
+
+Source: data\COMPUTING AWARD HANDBOOK_MOHE (2).pdf, Page: 16 | Section: Bachelor of Science (Honours) in Computer Networks
+Program Content: */**
+YEAR 01
+YEAR 02
+Module Code | Module Name | Credits | Type
+MA201.3 | Statistics for Computing | 3 credits | Core
+SE201.3 | Systems Analysis and Design | 3 credits | Core
+SE204.3 | Development of Enterprise Applications I | 3 credits | Core
+CN202.3 | Network Management | 3 credits | Core
+CN205.3 | Voice and Video over IP | 3 credits | Core
+CN201.3 | Computer Networks | 3 credits | Core
+SE206.3 | Human Computer Interaction | 3 credits | Core
+CS201.3 | Operating Systems | 3 credits | Core
+CN203.3 | Network Systems Configuration and Administration | 3 credits | Core
+CN204.3 | Network Security | 3 credits | Core
+YEAR 03
+Module Code | Module Name | Credits | Type
+CS301.3 | IT Project Management | 3 credits | Core
+SE305.6 | Internship# | 6 credits | Core
+IS301.3 | Enterprise Architecture | 3 credits | Elective
+MA301.3 | Advanced Mathematics for Computing | 3 credits | Elective
+CN301.3 | Advanced Routing and Switching | 3 credits | Core
+CN303.3 | Service Provider Systems and Networks | 3 credits | Core
+CN302.3

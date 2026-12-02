@@ -1,0 +1,30 @@
+
+========================================
+ CALCULATOR AI AGENT
+ Model: llama3.2:3b (Ollama)
+ Tool : open_calculator
+========================================
+Type 'exit' to quit.
+
+You: perform 7*4
+
+[TOOL SELECTED] open_calculator
+[TOOL ARGUMENTS] {'expression': '7*4'}
+
+[EXECUTING] Opening Windows Calculator...
+[SUCCESS] Expression entered into Calculator.
+[TOOL RESULT] Entered 7*4 into Windows Calculator. Result = 28
+
+Agent: The result of the calculation is: 28
+
+You: Calculate 25 × 4
+
+[TOOL SELECTED] open_calculator
+[TOOL ARGUMENTS] {'expression': '25*4'}
+
+[EXECUTING] Opening Windows Calculator...
+[SUCCESS] Expression entered into Calculator.
+[TOOL RESULT] Entered 25*4 into Windows Calculator. Result = 100
+
+Agent: The result of the calculation is: 100
+
