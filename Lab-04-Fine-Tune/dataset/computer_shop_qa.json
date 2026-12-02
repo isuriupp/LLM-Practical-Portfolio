@@ -1,0 +1,148 @@
+{
+  "shop_name": "TechHaven Computer Shop",
+  "domain": "Computer Hardware, Laptop Sales & Repair Store",
+  "train": [
+    {
+      "question": "What is TechHaven Computer Shop and where is it located?",
+      "answer": "TechHaven Computer Shop is a computer hardware and repair store located at 42 Galle Road, Colombo 03, right across from the University Technology Hub."
+    },
+    {
+      "question": "What are TechHaven Computer Shop's opening hours?",
+      "answer": "TechHaven Computer Shop is open Monday to Saturday from 9:00 AM to 7:30 PM, and on Sundays from 10:00 AM to 4:00 PM."
+    },
+    {
+      "question": "What products does TechHaven Computer Shop sell?",
+      "answer": "TechHaven sells laptops, custom desktop PCs, SSDs, RAM kits, monitors, mechanical keyboards, mice, laptop chargers, cooling pads, and networking gear."
+    },
+    {
+      "question": "Do you offer a student discount at TechHaven?",
+      "answer": "Yes. University students with a valid student ID receive a 10% discount on accessories, SSD upgrades, and laptop servicing."
+    },
+    {
+      "question": "How much does a basic laptop diagnostic check cost?",
+      "answer": "At TechHaven, a hardware and software diagnostic check costs LKR 1,500, and the fee is waived if you proceed with a repair."
+    },
+    {
+      "question": "How long does SSD and RAM upgrade installation take?",
+      "answer": "Standard RAM and NVMe or SATA SSD upgrades at TechHaven are completed within 45 minutes while you wait."
+    },
+    {
+      "question": "What is the warranty period on brand-new laptops?",
+      "answer": "All brand-new laptops sold at TechHaven include a 2-year official manufacturer warranty plus 6 months of free in-store software support."
+    },
+    {
+      "question": "Do you build custom PCs for gaming or AI workloads?",
+      "answer": "Yes. TechHaven builds custom desktop PCs tailored for gaming, video editing, and machine learning workloads with free assembly and stress testing."
+    },
+    {
+      "question": "How much does custom PC assembly cost if I buy parts from TechHaven?",
+      "answer": "Custom PC assembly, cable management, BIOS update, and 24-hour thermal stress testing are completely free when all components are purchased from TechHaven."
+    },
+    {
+      "question": "Can I bring my own PC parts for assembly?",
+      "answer": "Yes. TechHaven charges a flat fee of LKR 4,500 to assemble and test a custom desktop using customer-supplied components."
+    },
+    {
+      "question": "What payment methods does TechHaven accept?",
+      "answer": "TechHaven accepts cash, Visa and Mastercard debit/credit cards, LankaQR bank transfers, and 0% 12-month installment plans on purchases above LKR 75,000."
+    },
+    {
+      "question": "What is TechHaven's return and exchange policy?",
+      "answer": "Unopened accessories can be returned within 7 days with the receipt, and defective hardware is replaced immediately within 14 days of purchase."
+    },
+    {
+      "question": "Do you sell genuine laptop chargers and batteries?",
+      "answer": "Yes. TechHaven stocks original OEM laptop chargers and replacement batteries for Dell, HP, Lenovo, Asus, and Apple MacBook models with a 6-month warranty."
+    },
+    {
+      "question": "How much does laptop thermal paste replacement and fan cleaning cost?",
+      "answer": "Full internal dust cleaning and high-conductivity thermal paste replacement at TechHaven costs LKR 3,500."
+    },
+    {
+      "question": "Do you offer broken laptop screen replacement?",
+      "answer": "Yes. TechHaven replaces cracked or flickering laptop displays for most brands, with same-day replacement available for common 15.6-inch Full HD IPS panels."
+    },
+    {
+      "question": "Can I trade in my old laptop at TechHaven?",
+      "answer": "Yes. TechHaven accepts working Intel 10th-Gen or Ryzen 4000 and newer laptops as trade-ins toward a new laptop after a quick 15-minute inspection."
+    },
+    {
+      "question": "Do you install operating systems and developer tools?",
+      "answer": "Yes. TechHaven provides licensed Windows 11 installation and dual-boot Ubuntu Linux setup for developers and students for LKR 2,500."
+    },
+    {
+      "question": "What is the price of a 1TB NVMe SSD at TechHaven?",
+      "answer": "A Gen4 1TB NVMe M.2 SSD at TechHaven starts at LKR 24,500 and includes a 3-year warranty."
+    },
+    {
+      "question": "Do you sell external backup drives?",
+      "answer": "Yes. TechHaven sells 1TB, 2TB, and 4TB portable USB-C external hard drives and rugged portable SSDs."
+    },
+    {
+      "question": "Does TechHaven provide data recovery services?",
+      "answer": "Yes. TechHaven offers logical data recovery for accidentally deleted files or corrupted drives starting at LKR 6,000 on a no-recovery, no-fee basis."
+    },
+    {
+      "question": "Can I reserve a laptop or GPU online before visiting?",
+      "answer": "Yes. You can reserve any in-stock laptop or graphics card for up to 48 hours through TechHaven's website or WhatsApp hotline without a deposit."
+    },
+    {
+      "question": "Do you offer island-wide delivery?",
+      "answer": "Yes. TechHaven provides next-day courier delivery within Colombo for LKR 500 and 2-to-3-day insured delivery island-wide for LKR 1,200."
+    },
+    {
+      "question": "Is free delivery available for large orders?",
+      "answer": "Yes. Orders over LKR 50,000 qualify for free insured courier delivery anywhere in Sri Lanka."
+    },
+    {
+      "question": "Do you stock mechanical keyboards and ergonomic mice?",
+      "answer": "Yes. TechHaven carries hot-swappable mechanical keyboards with red, brown, and blue switches as well as wireless ergonomic mice."
+    },
+    {
+      "question": "What UPS backup units do you recommend for desktop PCs?",
+      "answer": "TechHaven stocks 650VA, 1200VA, and 2000VA pure-sine-wave UPS units to protect desktop PCs and routers from power outages."
+    },
+    {
+      "question": "How long do typical laptop motherboard repairs take?",
+      "answer": "Chip-level motherboard repairs at TechHaven usually take 3 to 5 working days, and customers receive status updates via SMS."
+    },
+    {
+      "question": "Do you sell refurbished laptops for students on a budget?",
+      "answer": "Yes. TechHaven sells certified refurbished Lenovo ThinkPad and Dell Latitude laptops starting at LKR 85,000 with a 6-month hardware warranty."
+    },
+    {
+      "question": "Can TechHaven upgrade my laptop to 16GB or 32GB of RAM?",
+      "answer": "Yes. Our technicians check your laptop's maximum supported memory and install matched DDR4 or DDR5 SODIMM modules on the spot."
+    },
+    {
+      "question": "Do you sell USB-C hubs and multi-monitor docking stations?",
+      "answer": "Yes. TechHaven stocks USB-C hubs with HDMI 4K output, Gigabit Ethernet, SD card readers, and 100W Power Delivery pass-through."
+    },
+    {
+      "question": "How can I contact TechHaven Computer Shop support?",
+      "answer": "You can reach TechHaven Computer Shop by calling 011-234-5678, messaging our WhatsApp desk, or emailing support@techhaven.lk."
+    }
+  ],
+  "test": [
+    {
+      "question": "Does TechHaven Computer Shop stay open on Sundays?",
+      "answer": "Yes. TechHaven Computer Shop is open on Sundays from 10:00 AM to 4:00 PM."
+    },
+    {
+      "question": "If I buy a LKR 90,000 monitor from TechHaven, how much is delivery and can I pay in installments?",
+      "answer": "Orders over LKR 50,000 qualify for free insured delivery, and purchases above LKR 75,000 are eligible for 0% 12-month card installment plans."
+    },
+    {
+      "question": "Can a university student get a discount when upgrading a laptop SSD at TechHaven?",
+      "answer": "Yes. University students with a valid student ID get a 10% discount on SSD upgrades at TechHaven, and installation takes around 45 minutes."
+    },
+    {
+      "question": "What warranty does TechHaven give on refurbished laptops and replacement chargers?",
+      "answer": "TechHaven provides a 6-month hardware warranty on both certified refurbished laptops and original replacement chargers."
+    },
+    {
+      "question": "How long can I hold a graphics card reservation at TechHaven without paying a deposit?",
+      "answer": "You can reserve any in-stock graphics card or laptop at TechHaven for up to 48 hours without a deposit."
+    }
+  ]
+}
