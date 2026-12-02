@@ -5,16 +5,16 @@ Q01,Direct Fact,True,Which international partner universities has NSBM Faculty o
 2. University of Plymouth in UK
 3. Victoria University in Australia
 
-These partnerships provide undergraduates with highly recognized International Degrees.",False,1.0,True,True,8.311,"According to the retrieved context, specifically [Source 1] and [Source 2], NSBM Faculty of Computing has partnered with the following international partner universities:
+These partnerships provide undergraduates with highly recognized International Degrees.",False,1.0,True,True,6.072,"According to [Source 1] and [Source 2], NSBM Faculty of Computing has partnered with the following international partner universities:
 
 1. University College Dublin in Ireland
 2. University of Plymouth in UK
 3. Victoria University in Australia
 
-(Source 1: Page 2, [Source 2: Page 5])",False,1.0,True,True,0,SUFFICIENT,True,8.0144,8.617
-Q02,Direct Fact,True,What are the five UGC-approved degree programmes listed in the Computing Awards Handbook?,"The five degree programmes are BSc in Management Information Systems (Special), BSc (Hons) in Software Engineering, BSc (Hons) in Computer Science, BSc (Hons) in Computer Networks, and BSc in Multimedia.","Unfortunately, the retrieved context does not provide information on the UGC-approved degree programmes listed in the Computing Awards Handbook. The context only provides a table of contents for the handbook, which lists the Faculty of Computing, Deans Message, and specific program titles, but does not provide a list of UGC-approved degree programmes.
+(Source 1: Page 2, [Source 2: Page 5])",False,1.0,True,True,0,SUFFICIENT,True,8.0144,12.948
+Q02,Direct Fact,True,What are the five UGC-approved degree programmes listed in the Computing Awards Handbook?,"The five degree programmes are BSc in Management Information Systems (Special), BSc (Hons) in Software Engineering, BSc (Hons) in Computer Science, BSc (Hons) in Computer Networks, and BSc in Multimedia.","Unfortunately, the retrieved context does not provide information on the UGC-approved degree programmes listed in the Computing Awards Handbook. The context only provides a table of contents for the handbook, which lists the Faculty of Computing, Deans Message, and specific program titles (Bachelor of Science in Management Information Systems (Special), Bachelor of Science (Honours) in Software Engineering), but does not explicitly list the UGC-approved degree programmes.
 
-Therefore, I cannot provide a list of the five UGC-approved degree programmes as requested.",False,0.0,False,False,8.228,"According to [Source 2], the Computing Awards Handbook lists the following UGC-approved degree programs:
+Therefore, I must state that the information is unavailable based on the retrieved context.",True,0.4,False,False,6.232,"According to [Source 2], the Computing Awards Handbook lists the following UGC-approved degree programs:
 
 1. BSc in Management Information Systems (Special)
 2. BSc (Hons) in Software Engineering
@@ -22,17 +22,17 @@ Therefore, I cannot provide a list of the five UGC-approved degree programmes as
 4. BSc (Hons) in Computer Networks
 5. BSc in Multimedia
 
-These programs are approved by the University Grants Commission and the Ministry of Higher Education.",False,1.0,True,True,0,SUFFICIENT,True,4.99,31.469
+These programs are approved by the University Grants Commission and the Ministry of Higher Education.",False,1.0,True,True,0,SUFFICIENT,True,4.99,20.187
 Q03,Direct Fact,True,How long is the BSc in Multimedia degree and how many days is its mandatory 3rd-year internship?,"The BSc in Multimedia is a 3-year degree program and includes a mandatory 90-day internship program in the 3rd year (MM 1030, 4 credits).","According to the retrieved context, the BSc in Multimedia degree is a 3-year degree program.
 
-Regarding the mandatory 3rd-year internship, the context states that it is a 90-day internship program.",False,1.0,False,True,9.863,"According to the retrieved context, the BSc in Multimedia degree is a 3-year degree program. 
+Regarding the mandatory 3rd-year internship, the context states that it is a 90-day internship program.",False,1.0,False,True,6.358,"According to the retrieved context, the BSc in Multimedia degree is a 3-year degree program. 
 
-Regarding the mandatory 3rd-year internship, the context does not explicitly state the number of days, but it mentions that it is a 90-day internship program.",False,1.0,False,True,0,SUFFICIENT,True,6.003,24.815
+Regarding the mandatory 3rd-year internship, the context does not explicitly state the number of days, but it mentions that it is a 90-day internship program.",False,1.0,False,True,0,SUFFICIENT,True,6.003,12.299
 Q04,Policy Rule,True,Does the third-year Internship module contribute to the GPA calculation for the Award classification?,"No. The Internship module does not contribute to the GPA calculation for the determination of the Award classification, though it contributes to the credit requirement at Level 3.","According to the retrieved context, the answer is:
 
-No, the third-year Internship module does not contribute to the GPA calculation for the Award classification. However, it does contribute to the credit requirement at Level 3. This is consistently stated across all four sources ([Source 1], [Source 2], [Source 3], and [Source 4]).",False,1.0,True,True,13.706,"According to the retrieved context, the answer is:
+No, the third-year Internship module does not contribute to the GPA calculation for the Award classification. However, it does contribute to the credit requirement at Level 3. This is consistently stated across all four sources ([Source 1], [Source 2], [Source 3], and [Source 4]).",False,1.0,True,True,10.951,"According to the retrieved context, the answer is:
 
-No, the third-year Internship module does not contribute to the GPA calculation for the Award classification. It is stated in all four sources ([Source 1], [Source 2], [Source 3], and [Source 4]) that ""the internship module does not contribute to the GPA calculation for the determination of the Award classification but contributes to the credit requirement at Level 3.""",False,1.0,True,True,0,SUFFICIENT,True,4.114,39.313
+No, the third-year Internship module does not contribute to the GPA calculation for the Award classification. It is stated in all four sources ([Source 1], [Source 2], [Source 3], and [Source 4]) that ""the internship module does not contribute to the GPA calculation for the determination of the Award classification but contributes to the credit requirement at Level 3.""",False,1.0,True,True,0,SUFFICIENT,True,4.114,18.672
 Q05,Contact Info,True,"What are the official Web URL, LMS URL, phone number, and email for NSBM Faculty of Computing?","Web URL: www.nsbm.ac.lk, LMS URL: www.lmsnew.nsbm.lk, Phone: 0115446000, Email: soc@nsbm.lk.","According to the retrieved context, the official contact information for NSBM Faculty of Computing is as follows:
 
 * Web URL: www.nsbm.ac.lk [Source 1]
@@ -40,14 +40,14 @@ Q05,Contact Info,True,"What are the official Web URL, LMS URL, phone number, and
 * Phone number: 0115446000 [Source 1]
 * Email: soc@nsbm.lk [Source 1]
 
-Note that there is no conflicting information among the retrieved sources.",False,1.0,True,True,8.456,"According to the retrieved context, the official contact information for NSBM Faculty of Computing is as follows:
+Note that there is no conflicting information among the retrieved sources.",False,1.0,True,True,8.277,"According to the retrieved context, the official contact information for NSBM Faculty of Computing is as follows:
 
 * Web URL: www.nsbm.ac.lk [Source 1]
 * LMS URL: www.lmsnew.nsbm.lk [Source 1]
 * Phone: 0115446000 [Source 1]
 * Email: soc@nsbm.lk [Source 1]
 
-Note that the same information is also present in [Source 2] and [Source 3], but it is not explicitly stated in [Source 4].",False,1.0,True,True,0,SUFFICIENT,True,6.7918,24.203
+Note that the same information is also present in [Source 2] and [Source 3], but it is not explicitly stated in [Source 4].",False,1.0,True,True,0,SUFFICIENT,True,6.7918,14.284
 Q06,Module Lookup,True,Which Year 4 modules in BSc (Hons) in Computer Science are Core rather than Elective?,"The Year 4 Core modules in BSc (Hons) in Computer Science are CS403.3 Artificial Intelligence (3 credits), CS402.3 Computer Graphics and Visualization (3 credits), CS404.3 Parallel and Distributed Computing (3 credits), and CS401.6 CS Honours Award Project (6 credits).","According to the retrieved context, the Year 4 modules in BSc (Hons) in Computer Science that are Core rather than Elective are:
 
 * IS402.3: E-Business Application Development
@@ -60,36 +60,30 @@ Q06,Module Lookup,True,Which Year 4 modules in BSc (Hons) in Computer Science ar
 * SE403.3: Platform Based Development
 * CS406.3: Bio Informatics
 
-These modules are listed as Core in the retrieved context, whereas the other modules are listed as Elective.",False,0.75,False,True,17.235,"According to [Source 4], the Year 4 modules in BSc (Hons) in Computer Science that are Core rather than Elective are:
+These modules are listed as Core in the retrieved context, whereas the other modules are listed as Elective.",False,0.75,False,True,8.262,"According to the retrieved context, specifically [Source 3] Document: COMPUTING AWARD HANDBOOK_MOHE (2).pdf, Page: 14, the Year 4 modules in BSc (Hons) in Computer Science that are Core rather than Elective are:
 
-- CS404.3 Parallel and Distributed Computing
-- CS405.3 Data Warehousing and Data Mining
-- CS406.3 Bio Informatics
-- CS407.3 Internet of Things",False,0.25,True,True,0,SUFFICIENT,True,3.9489,35.671
-Q07,Cross-Program Comparison,True,How does the status of module CS403.3 Artificial Intelligence differ between BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science?,"In Year 4 of BSc (Hons) in Software Engineering, CS403.3 Artificial Intelligence is an Elective module, whereas in Year 4 of BSc (Hons) in Computer Science it is a Core module.","Based on the retrieved context, I found that the module CS403.3 Artificial Intelligence is listed as an elective module in the Computing Award Handbook for NSBM|Faculty of Computing (Source 1 and Source 2). However, I did not find any information on the BSc (Hons) in Software Engineering program.
+1. CS408.3 - Embedded Systems
+2. CS404.3 - Parallel and Distributed Computing
+3. CS405.3 - Data Warehousing and Data Mining
+4. CS406.3 - Bio Informatics",False,0.25,True,True,0,SUFFICIENT,True,3.8059,18.035
+Q07,Cross-Program Comparison,True,How does the status of module CS403.3 Artificial Intelligence differ between BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science?,"In Year 4 of BSc (Hons) in Software Engineering, CS403.3 Artificial Intelligence is an Elective module, whereas in Year 4 of BSc (Hons) in Computer Science it is a Core module.","Unfortunately, the retrieved context does not provide information on the status of module CS403.3 Artificial Intelligence for both BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science. The context only provides information on the module code, name, credit, value, and type for the BSc (Hons) in Computer Science program, but not for the BSc (Hons) in Software Engineering program.
 
-In the BSc (Hons) Computer Science Programme Handbook (2026-2027) (Source 3), I found that CS403.3 Artificial Intelligence is listed as an elective module, but it is not explicitly stated that it is different between BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science.
+Therefore, I cannot provide a comparison of the status of module CS403.3 Artificial Intelligence for both programs.",True,0.333,False,True,13.496,"The status of module CS403.3 Artificial Intelligence differs between BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science.
 
-However, I did find that the module CS403.3 Artificial Intelligence is listed as an elective module in the Computing Award Handbook for NSBM|Faculty of Computing (Source 4), but it is not clear if it is a core or elective module in the BSc (Hons) in Computer Science program.
+In the retrieved context, there is no information available on the status of module CS403.3 Artificial Intelligence for BSc (Hons) in Software Engineering. However, for BSc (Hons) in Computer Science, it is listed as an elective module with a credit value of 3.
 
-Therefore, I cannot determine the status of module CS403.3 Artificial Intelligence in the BSc (Hons) in Software Engineering program, as it is not explicitly stated in the retrieved context.",False,1.0,False,True,19.934,"The status of module CS403.3 Artificial Intelligence differs between BSc (Hons) in Software Engineering and BSc (Hons) in Computer Science.
-
-In the BSc (Hons) in Computer Science program, CS403.3 Artificial Intelligence is listed as an elective module with a credit value of 3.
-
-In contrast, the BSc (Hons) in Software Engineering program is not explicitly mentioned in the retrieved context. However, it is mentioned that the BSc (Hons) in Computer Science program has a specialist module CS301 Honours Computing Project, which is a core module with a credit value of 40 credits.
-
-Therefore, it is unclear how the status of module CS403.3 Artificial Intelligence differs between the two programs, as there is no direct comparison available in the retrieved context.",False,1.0,False,True,0,SUFFICIENT,True,1.0261,36.724
+It appears that there is a conflict between the retrieved documents. In [Source 1], CS403.3 Artificial Intelligence is listed as a core module for BSc (Hons) in Computer Science, while in [Source 3], it is listed as an elective module.",True,1.0,True,True,0,SUFFICIENT,True,1.0261,22.263
 Q08,Module Lookup,True,"What is the module code and credit value for Intrusion Prevention, Detection & Response in Computer Networks?","Intrusion Prevention, Detection & Response has module code CN403.3, carries 3 credits, and is a Year 4 Core module in BSc (Hons) in Computer Networks.","According to [Source 3], the module code and credit value for Intrusion Prevention, Detection & Response in Computer Networks is:
 
 Module Code: CN403.3
-Credit Value: 3",False,0.667,True,True,8.696,"According to [Source 2], the module code for Intrusion Prevention, Detection & Response is CN403.3. 
+Credit Value: 3",False,0.667,True,True,8.948,"According to [Source 2], the module code for Intrusion Prevention, Detection & Response is CN403.3. 
 
-The credit value for this module is 3.",False,0.667,True,True,0,SUFFICIENT,True,5.0106,34.792
-Q09,Unanswerable (Abstention),False,What is the annual tuition fee in LKR for the BSc (Hons) in Software Engineering programme?,Not available in the handbook. Tuition fees are not included in the Computing Awards Handbook.,The retrieved context does not provide information on the annual tuition fee in LKR for the BSc (Hons) in Software Engineering programme.,False,,False,True,5.802,"I cannot verify a fully document-supported answer for this question from the retrieved passages, so I am abstaining to avoid unsupported claims.",True,,False,True,0,FAILED_VERIFICATION,False,0.9921,43.177
+The credit value for this module is 3.",False,0.667,True,True,0,SUFFICIENT,True,5.0106,15.9
+Q09,Unanswerable (Abstention),False,What is the annual tuition fee in LKR for the BSc (Hons) in Software Engineering programme?,Not available in the handbook. Tuition fees are not included in the Computing Awards Handbook.,The retrieved context does not provide information on the annual tuition fee in LKR for the BSc (Hons) in Software Engineering programme.,True,,False,True,5.164,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,False,True,2,AMBIGUOUS,False,-1.5088,11.862
 Q10,Unanswerable (Abstention),False,Does NSBM provide on-campus student hostel accommodation and what is the monthly hostel fee?,Not available in the handbook. Hostel accommodation details and fees are not mentioned in the Computing Awards Handbook.,"Unfortunately, the retrieved context does not provide information on whether NSBM provides on-campus student hostel accommodation or the monthly hostel fee. The context only provides general information about the university, its faculty, and the courses offered, as well as contact details and web URLs. 
 
-There is no mention of student accommodation or hostel fees in the retrieved documents. Therefore, the answer is unavailable based on the provided context.",True,,False,True,7.724,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,False,True,2,AMBIGUOUS,False,-1.8814,17.079
-Q11,Unanswerable (Abstention),False,What are the exact examination dates for Semester 1 in 2027?,Not available in the handbook. Semester examination dates are not provided in the Computing Awards Handbook.,"The retrieved context does not provide information on the exact examination dates for Semester 1 in 2027. The document [Source 2] provides information on the University Academic Regulations, but it does not specify the examination dates for Semester 1 in 2027.
+There is no mention of student accommodation or hostel fees in the retrieved documents. Therefore, the answer is unavailable based on the provided context.",True,,False,True,7.043,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,False,True,2,AMBIGUOUS,False,-1.8814,14.317
+Q11,Unanswerable (Abstention),False,What are the exact examination dates for Semester 1 in 2027?,Not available in the handbook. Semester examination dates are not provided in the Computing Awards Handbook.,"The retrieved context does not provide information on examination dates for Semester 1 in 2027. The documents only provide general information about the University's services, course content, and the process for elective modules, but do not include specific examination dates.
 
-However, it is mentioned that the Summer Assessment Board period is available for students who fail an assessment, but it does not provide information on the specific dates for Semester 1 in 2027.",False,,True,True,11.006,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,False,True,2,AMBIGUOUS,False,1.8596,24.693
-Q12,Unanswerable (Abstention),False,Who is the named Dean of the Faculty of Computing and what is their office room number?,"Not available in the handbook. The Dean's Message is signed only as 'Dean, Faculty of Computing' without a personal name or office room number.","Unfortunately, the retrieved context does not provide information on the Dean's name or office room number. The context only mentions a ""Deans Message"" on page 3 of the document, but it does not specify the Dean's name or provide any contact information, including office room numbers.",False,,False,True,7.176,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,False,True,2,AMBIGUOUS,False,0.8441,16.441
+[Source 1], [Source 2], [Source 3], and [Source 4] all mention that ""Course content may update periodically"" but do not provide any information on specific examination dates. Therefore, it is unavailable to provide an answer to this question based on the retrieved context.",True,,True,True,5.52,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,False,True,2,AMBIGUOUS,False,-10.9185,13.616
+Q12,Unanswerable (Abstention),False,Who is the named Dean of the Faculty of Computing and what is their office room number?,"Not available in the handbook. The Dean's Message is signed only as 'Dean, Faculty of Computing' without a personal name or office room number.","Unfortunately, the retrieved context does not provide information on the Dean's name or office room number. The context only mentions a ""Deans Message"" on page 3 of the document, but it does not specify the Dean's name or provide any contact information, including office room numbers.",True,,False,True,6.763,"I cannot answer this reliably from the indexed university documents. After corrective retrieval, the available passages did not contain sufficient supporting evidence.",True,,False,True,2,AMBIGUOUS,False,0.8441,11.719

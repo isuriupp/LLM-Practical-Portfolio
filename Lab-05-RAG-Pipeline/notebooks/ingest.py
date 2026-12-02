@@ -86,15 +86,34 @@ def ingest_pdf(uploaded_file) -> str:
         raise
 
 
+def _remove_orphaned_chunks(vectorstore, valid_hashes: set[str]) -> list[str]:
+    """Delete chunks whose source PDF is no longer present in data/."""
+    stored = vectorstore.get(include=["metadatas"])
+    orphans: dict[str, list[str]] = {}
+    for chunk_id, meta in zip(stored["ids"], stored["metadatas"]):
+        if (meta or {}).get("file_hash") not in valid_hashes:
+            name = (meta or {}).get("filename", "Unknown document")
+            orphans.setdefault(name, []).append(chunk_id)
+
+    messages = []
+    for name, ids in orphans.items():
+        vectorstore.delete(ids=ids)
+        messages.append(f"Removed stale index entries: {name} ({len(ids)} chunks, file no longer in data/)")
+    return messages
+
+
 def ingest_local_pdfs() -> list[str]:
-    """Index all PDF files currently stored in Lab-05-RAG-Pipeline/data/."""
+    """Sync ChromaDB with data/: index new PDFs and remove chunks of deleted PDFs."""
     vectorstore = get_vectorstore()
     messages = []
+    valid_hashes = set()
     for pdf_path in list_documents():
         pdf_bytes = pdf_path.read_bytes()
         file_hash = hashlib.sha256(pdf_bytes).hexdigest()
+        valid_hashes.add(file_hash)
         msg = _index_pdf_path(pdf_path, pdf_path.name, file_hash, vectorstore)
         messages.append(msg)
+    messages.extend(_remove_orphaned_chunks(vectorstore, valid_hashes))
     return messages
 
 
