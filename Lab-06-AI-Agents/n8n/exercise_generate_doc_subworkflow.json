@@ -75,6 +75,12 @@
               "name": "document_url",
               "value": "=https://docs.google.com/document/d/{{ $('Create Google Doc').item.json.id || $('Create Google Doc').item.json.documentId }}/edit",
               "type": "string"
+            },
+            {
+              "id": "9c4f5e30-4d44-4f88-a004-000000000013",
+              "name": "message",
+              "value": "=The document was created. Give the user this link: https://docs.google.com/document/d/{{ $('Create Google Doc').item.json.id || $('Create Google Doc').item.json.documentId }}/edit",
+              "type": "string"
             }
           ]
         },

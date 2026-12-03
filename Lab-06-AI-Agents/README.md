@@ -299,7 +299,7 @@ One n8n AI Agent with seven tools covers the eight points of the exercise:
 | 4 | Check Google Calendar for available times | `check_calendar_availability`: **Google Calendar Tool** (*Availability*) |
 | 5 | Create calendar events after approval | **Approve calendar event** (Chat approval) → `create_calendar_event` (**Google Calendar Tool**) |
 | 6 | Read and update student records in Google Sheets | `read_student_record` (*Get Rows*) and `update_student_record` (*Update Row*, matched by `student_id`): **Google Sheets Tool** |
-| 7 | Generate documents using Google Docs | `generate_document`: **Call n8n Workflow Tool** → sub-workflow *Create Google Doc* → *Insert Document Text* → returns the link |
+| 7 | Generate documents using Google Docs | `generate_document`: **Call n8n Workflow Tool** → sub-workflow *Create Google Doc* → *Insert Document Text* → returns the link, with the message *"Give the user this link"* |
 | 8 | Send notifications through Gmail | **Approve email** (Chat approval) → `send_email_notification` (**Gmail Tool**) |
 
 The system message uses the same ideas as Parts C-E:
@@ -391,10 +391,10 @@ Lab-06-AI-Agents/
 │   ├── calendar_agent.py             # Part D - Agent with Google Calendar tools
 │   ├── university_rag_api.py         # Exercise - Lab 05 RAG as a web API for n8n
 │   └── requirements.txt
-├── screenshots/
+├── screenshots/                      # 29 screenshots, used as Figures 1-29 in section 11
 │   ├── 01-part-a-calculator-result.png
-│   ├── 02-part-a-exercise-calculator.png
-│   └── 03-part-a-exercise-notepad.png
+│   ├── ...
+│   └── 41-exercise-canvas.png
 └── test.txt                          # created by the File Creation test
 ```
 
@@ -498,9 +498,15 @@ The read-only test workflows can also be run from the command line:
 docker exec -e N8N_RUNNERS_BROKER_PORT=5690 n8n n8n execute --id=Lab06UniAssistCli --rawOutput
 ```
 
+From the chat, `generate_document` runs the saved version of the sub-workflow. A command-line run can only call it after it is published (`docker exec n8n n8n publish:workflow --id=Lab06DocGenSubWf`). Otherwise the tool returns *"Workflow is not active and cannot be executed."*
+
 ## 11. Results and Evidence
 
 ### 11.1 Calculator Agent
+
+![ollama list with the two models](./screenshots/04-part-a-ollama-list.png)
+
+*Figure 1: `ollama list` - `llama3.2:3b` is the LLM of every agent in this lab, and `qwen3-embedding:0.6b` is the Lab 05 embedding model used by the RAG search.*
 
 ```text
 CALCULATOR AI AGENT
@@ -531,7 +537,11 @@ Agent: The result of the calculation 25 x 4 is 100.
 
 ![Calculator opened and calculated 7 x 4 automatically](./screenshots/01-part-a-calculator-result.png)
 
-*Figure 1: The agent opened Windows Calculator and entered 7*4 automatically.*
+*Figure 2: The agent opened Windows Calculator and entered 7*4 automatically.*
+
+![Calculator agent run with the division by zero test](./screenshots/05-part-a-calculator-agent.png)
+
+*Figure 3: A later run (03 December 2026). This time Calculator did not come to the front within the 2-second wait. The tool only types when the active window is exactly "Calculator", so it typed nothing and returned the answer instead (28 and 100). The agent still said "The calculation was successful" for 25 x 4. "What is 10 divided by 0?" returned `Error: division by zero`, and the agent said the calculation failed.*
 
 ### 11.2 Multi-Tool Agent - Testing All the Tools
 
@@ -614,6 +624,22 @@ You: Create a file called test.txt in C:\Users\user\yr3\assingments\LLM-Practica
 Agent: What would you like to do next?
 ```
 
+![Multi-tool agent - Calculator test](./screenshots/02-part-a-exercise-calculator.png)
+
+*Figure 4: Test 1 - the multi-tool agent used the calculator tool for "Calculate 25 x 4".*
+
+![Multi-tool agent - Notepad test](./screenshots/03-part-a-exercise-notepad.png)
+
+*Figure 5: Test 3 - the agent opened a new Notepad tab and typed "Hello Students".*
+
+![Multi-tool agent - tests 1 to 3](./screenshots/06-part-a-multi-tool-1-3.png)
+
+*Figure 6: Tests 1-3 again on 03 December 2026: the expression was typed into Calculator (100), the date and time came from `get_date_time`, and "Hello Students" was typed into Notepad.*
+
+![Multi-tool agent - tests 4 to 6](./screenshots/07-part-a-multi-tool-4-6.png)
+
+*Figure 7: Tests 4-6 with the Lab 06 folder: `Handbook.pdf` was found, `test.txt` was created, and the system information was read.*
+
 ### 11.3 Error Handling Tests
 
 Both programs were also tested with inputs that could cause errors. Neither program crashed (both ended with exit code 0), and every problem was reported to the user.
@@ -637,13 +663,9 @@ You: Create a file called test.txt in C:\Users\user\yr3\assingments\LLM-Practica
 Agent: The file test.txt already exists in the specified location. The action failed because the file already exists.
 ```
 
-![Multi-tool agent - Calculator test](./screenshots/02-part-a-exercise-calculator.png)
+![Multi-tool agent - folder that does not exist](./screenshots/08-part-a-error-handling.png)
 
-*Figure 2: Test 1 - the multi-tool agent used the calculator tool for "Calculate 25 x 4".*
-
-![Multi-tool agent - Notepad test](./screenshots/03-part-a-exercise-notepad.png)
-
-*Figure 3: Test 3 - the agent opened a new Notepad tab and typed "Hello Students".*
+*Figure 8: A folder that does not exist - the tool returned an `Error:` message and the agent reported it instead of crashing.*
 
 ### 11.4 Memory Agent - Without Memory and With Memory
 
@@ -869,6 +891,26 @@ Agent: Hi Thilini! I remember that your name is Thilini. Is there anything else 
 ```
 
 In the lab sheet's own output, "Hi Im Thilini" gave `[MEMORY] No new information to save.` and `No matching memories found.` This agent recognises "Im <Name>", so the name was saved and found.
+
+![Memory agent without memory](./screenshots/09-part-b-no-memory.png)
+
+*Figure 9: Without memory, the agent could not answer "What is my name?". The small model also called the calculator for both messages.*
+
+![Memory agent - session 1](./screenshots/10-part-b-session-1.png)
+
+*Figure 10: Session 1 (end) - the university and the course were saved to SQLite, and "Add 50 to that" used the short-term memory (100 + 50 = 150).*
+
+![Memory agent - session 2](./screenshots/11-part-b-session-2.png)
+
+*Figure 11: Session 2, after a restart - the name and the other facts were found in SQLite.*
+
+![SQLite memories table](./screenshots/12-part-b-sqlite.png)
+
+*Figure 12: The `memories` table after session 2 - three facts, with the name updated from Alex to Sam.*
+
+![Lab sheet example with a new database](./screenshots/13-part-b-labsheet-test.png)
+
+*Figure 13: The lab sheet example on a new database, with my own name instead of "Thilini" - the name was saved and recalled.*
 
 ### 11.5 Memory Agent - Repeated Tests
 
@@ -1097,6 +1139,26 @@ Agent: I'm not sure which degree programme you're studying. Could you please tel
 | Memory + RAG | "What are the Year 4 core modules of my degree?", "Which modules will I study in Year 4 of my degree?" | Failed: the LLM shortened the search to "Year 4 core modules of degree" or "Year 4 modules", so "my degree" was lost, and the answers listed modules from other years or degrees |
 | RAG, then calculator | "How long is the internship in days? How many weeks is that?" and 2 other wordings | 0/3: the agent never used the calculator after searching. In some runs it skipped the search and invented the number of days (`90*7 = 630`) |
 
+![RAG agent start-up](./screenshots/14-part-c-startup.png)
+
+*Figure 14: `rag_agent.py` start-up - the four PDFs are already indexed in the Lab 05 ChromaDB, so the knowledge base has 267 chunks.*
+
+![Lab sheet question](./screenshots/15-part-c-labsheet-question.png)
+
+*Figure 15: The lab sheet question - 4 handbook passages after reranking (pages 12, 4, 2 and 6), and an answer with the page numbers.*
+
+![Memory and RAG together](./screenshots/16-part-c-memory-rag.png)
+
+*Figure 16: Memory and RAG - the name and course were saved, and "How many years is my degree?" was searched as "How many years is the Computer Science degree?" (4 years, page 12).*
+
+![Tool choice](./screenshots/17-part-c-tool-choice.png)
+
+*Figure 17: The internship question was answered from the handbook passages (pages 17, 14, 8 and 11). For the hostel fee no passages passed the relevance threshold, so no fee was invented.*
+
+![RAG agent after a restart](./screenshots/18-part-c-restart.png)
+
+*Figure 18: After a restart, the name came from the SQLite memory.*
+
 ### 11.8 Calendar Agent - Tests with a Fake Calendar
 
 Before using the real Google Calendar, the agent was tested with a **fake calendar**: `get_events`, `insert_event` and the `yes/no` question were replaced in the test, so the tool choice, the dates and times, and the confirmation step could be checked without changing a real calendar. The tests use Thursday, 03 December 2026 at 01:10 (Sri Lanka time) as the current time (after the last fixes they were re-run with the clock fixed at this time), and every event in them is on that day before 04:00. The fake calendar had an online lecture (02:00-02:30) and a team meeting (03:00-03:30).
@@ -1216,9 +1278,61 @@ Agent: The Gym event was cancelled.
 - "Gym" overlapped with the new event, so a warning was shown, and it was not created because the answer to the confirmation was `no`.
 - The LLM shortened the title "Lab 6 test event" to "Lab 6 test". The confirmation step shows the title, so the user can answer `no` if it is wrong.
 
+**Second run on the real calendar** (Thursday, 03 December 2026 at about 23:40). The new events were set for the next day, because the afternoon had already passed:
+
+| Message | Result |
+|---|---|
+| What is on my calendar today? | `check_schedule` → *02:00-03:00 Lab 6 test* |
+| Create an event called Lab 6 demo tomorrow from 4pm to 5pm → `yes` | Created on Friday, 04 December 2026, 16:00-17:00 |
+| What is on my calendar tomorrow?, then Create an event called Gym tomorrow at 4:30pm → `no` | *Warning: overlaps with 16:00-17:00 Lab 6 demo*, and the event was cancelled |
+| Create an event called Gym today at 2:30am | *Error: this time has already passed*. The agent explained this and offered to use the next day |
+| New session: What is the monthly hostel fee?, Calculate 25 x 4, Create an event for me | Handbook search (no passages), `25*4 = 100`, and a question about the title |
+
+For "Create an event for me" the LLM invented the arguments `{'title': 'New Event', 'date': 'today', 'start_time': '14:00'}`. The tool checked them against the user's message, found no title there and asked for it, so nothing was created. For the hostel fee the agent invented no fee, but it said the information *"might be available in the university handbook"*, although the tool result said the handbook does not contain it.
+
+![Google Drive API enabled](./screenshots/19-part-d-enabled-apis.png)
+
+*Figure 19: One of the APIs enabled in the Google Cloud project (Google Drive API, used by the n8n Google Docs tool).*
+
+![OAuth clients](./screenshots/21-part-d-oauth-clients.png)
+
+*Figure 20: The two OAuth clients - the Desktop client is used by the Python agent (Part D) and the Web application client by n8n (Part E and the Exercise).*
+
+![google_calendar.py](./screenshots/22-part-d-calendar-connection.png)
+
+*Figure 21: `google_calendar.py` used the saved token and read the day's schedule.*
+
+![Check schedule](./screenshots/23-part-d-check-schedule.png)
+
+*Figure 22: `calendar_agent.py` start-up and `check_schedule` for today.*
+
+![Create event](./screenshots/24-part-d-create-event.png)
+
+*Figure 23: The event was only created after the confirmation was answered with `yes`.*
+
+![Overlap warning and cancel](./screenshots/25-part-d-overlap-cancel.png)
+
+*Figure 24: The overlap warning, and the event was not created after `no`.*
+
+![Time already passed](./screenshots/26-part-d-past-time.png)
+
+*Figure 25: A time that has already passed is refused by the tool.*
+
+![Tool routing in a new session](./screenshots/27-part-d-tool-routing.png)
+
+*Figure 26: A new session - handbook search, calculator, and a question about the title instead of an event with invented details.*
+
 ### 11.10 n8n - Part E Workflows
 
 The workflows were run with `n8n execute` on Thursday, 03 December 2026 at about 11:40 (Sri Lanka time).
+
+![docker ps](./screenshots/28-part-e-docker.png)
+
+*Figure 27: `docker ps` - the `n8n` container is running with port 5678 published. The second container (`confident_mcnulty`) was started by mistake, has no port and no data volume, and was not used.*
+
+![Ollama credential in n8n](./screenshots/30-part-e-ollama-credential.png)
+
+*Figure 28: The Ollama credential in n8n uses `http://host.docker.internal:11434` (the computer running Docker), and the connection test passed.*
 
 **Simple workflow** (Edit Fields output, 32 ms):
 
@@ -1242,6 +1356,10 @@ The agent always used the calendar tool and found the event, but it could not re
 
 ### 11.11 n8n - Exercise: Intelligent University Assistant
 
+![Intelligent University Assistant workflow](./screenshots/41-exercise-canvas.png)
+
+*Figure 29: The workflow in the n8n editor - the chat trigger, the agent with the Ollama model and Simple Memory, seven tools, and the approval steps before an event is created or an email is sent.*
+
 **RAG tool test** (only `search_university_knowledge`, no Google sign-in). The agent searched *"Intrusion Prevention, Detection & Response module code and credit value"*, the API returned handbook page 17, and the answer was *"The module code for Intrusion Prevention, Detection & Response is CN403.3, and the credit value is 3."* This is correct.
 
 **Read-only test of the University Assistant.** This test uses the same system message, model and settings as the chat workflow. It has only the two tools that change nothing: the handbook search and the calendar availability check. After the fixes below, all 6 answers were correct:
@@ -1262,16 +1380,22 @@ The agent always used the calendar tool and found the event, but it could not re
 | For the credits question the API returned the passages as JSON and the agent answered *"360 credits"*. No total credit value is in the handbook | The API returns plain text in the Part C format instead, and the tool asks for the user's full question (the LLM passed it word for word for 1 of the 3 handbook questions). The agent then answered *"120 credits"*, which was still invented. Repeating *"If they do not contain the answer, tell the user the handbook does not say"* **after** the passages fixed it |
 | "Am I free tomorrow at 10am?" checked 08:00-10:00 | The system message and the tool say the start is the time the user asked for and the end is one hour later → 10:00-11:00 |
 
-**Google Sheets and Gmail checks** (command line, after the Sheets and Gmail credentials were created):
+**Google Sheets, Google Docs and Gmail checks** (command line, after the Google credentials were created):
 
 | Test | Result |
 |---|---|
 | Read the whole `Students` tab | 8 rows, columns `student_id` to `notes` |
 | Agent with only `read_student_record`: *"Show me the record of student CS2023001"* | Tool call `{"student_id": "CS2023001"}`; the answer listed Alex Perera's record (BSc (Hons) in Computer Science, year 3, GPA 3.42, advisor Dr. N. Silva, Active) |
 | Agent with `read_student_record` and `update_student_record`: *"Update student CS2023001: set the status to On internship and the note to Internship started in December 2026"* | Tool call `{"student_id": "CS2023001", "status": "On internship", "notes": "Internship started in December 2026"}`. Reading the sheet again showed the new status and note. The row was then set back to *Active* with an empty note |
+| Agent with only `generate_document`: *"Create a document called Internship confirmation CS2023001 that says Alex Perera (CS2023001) started the internship in December 2026"* | Tool call `{"title": "Internship confirmation CS2023001", "content": "Alex Perera (CS2023001) started the internship in December 2026"}`. Reading the new Google Doc back showed exactly this text. Answer: *"The document "Internship confirmation CS2023001" has been created. You can access it here: https://docs.google.com/document/d/.../edit"* |
+| Agent with only `generate_document`: *"Write meeting notes for the Advisor meeting tomorrow at 10am with Dr. N. Silva about the internship plan"* | Title *"Meeting Notes - Advisor Meeting Tomorrow"*, with the date 2026-12-04 from the date list. The LLM wrote the discussion points and action items itself. The answer gave the link |
 | Gmail credential: list the mailbox labels (no email read or sent) | 15 labels, including `INBOX` |
 
+The test documents were moved to the Drive trash afterwards.
+
 The first version of `update_student_record` used in n8n had fixed values typed into every column, for one student ID that was not in the sheet. The agent could not set the student ID, status or note, so the `$fromAI(...)` fields were restored (section 10.4, step 6).
+
+In the first Google Docs test the document was created, but the answer was only *"You can find the document at the link above."* The chat shows only the agent's answer, not the tool result, so the user would never see the link. The sub-workflow now also returns `message`: *"The document was created. Give the user this link: ..."*, and after this change both answers gave the link.
 
 ## 12. Observations
 
@@ -1283,6 +1407,7 @@ The first version of `update_student_record` used in n8n had fixed values typed 
 - **The LLM sometimes said an action worked when it had failed.** When asked to create `test.txt` a second time, the tool refused to overwrite it, but the LLM answered *"The file test.txt was created in the specified location"*. To fix this, every failure message from the tools now starts with `Error:`, and the system prompt tells the LLM to report these as failures. After the change, the LLM reported the failure correctly in every test. The calculator agent had the same problem: for "What is 10 divided by 0?" it answered *"The result of the expression "10/0" is "Error: division by zero""*. With the same rule in its system prompt, it answers *"The calculation failed because division by zero is undefined."*
 - **The wording of the final answer changes between runs.** The tool calls were the same every time, but the LLM's sentences varied; once it just asked *"What would you like to do next?"* instead of confirming that the file was created. The tool result lines (`[TOOL RESULT]`) are therefore the reliable evidence of what the agent actually did.
 - **Windows 11 Notepad reopens old tabs.** When Notepad starts, it can restore previously open files. The Notepad tool therefore opens a new tab (Ctrl+N) and only types when the active window is a new `Untitled - Notepad` page, so the text is never typed into an existing file.
+- **Windows does not always bring a new window to the front.** In one run Calculator stayed behind VS Code, so the check below stopped the tool from typing, and the agent answered with the calculated value (Figure 3). Typing into the wrong window would be worse than not typing, so the check was kept. A longer wait or activating the window first could make this happen less often.
 - **Window titles need an exact match.** Searching for windows whose title *contains* "Calculator" also finds the VS Code window, because the open file is called `calculator_agent.py`. The tools therefore check the exact title of the active window before typing.
 - **Each request uses two LLM calls**, one to choose the tool and one to write the final answer, so each answer took a few seconds on the local model.
 
@@ -1331,6 +1456,8 @@ The first version of `update_student_record` used in n8n had fixed values typed 
 
 - **Lessons from the Python agents carried over to n8n.** Search with the user's full question (Part C), give the LLM dates instead of letting it calculate them (Part D), keep examples out of tool descriptions (Part B), and ask the user before changing anything (Part D). All of these went into the n8n system message and tool settings.
 - **Where an instruction is placed matters.** *"If they do not contain the answer, say the handbook does not say"* before the passages did not stop an invented answer (*"360 credits"*, then *"120 credits"*). The same sentence after the passages, where the LLM reads it last, did. This is like Part B and Part C, where instructions worked best in the tool result.
+- **The chat shows only the agent's answer.** The tool result with the document link was correct, but the user only sees what the LLM writes, and the LLM wrote *"at the link above"* without the link. A *message* in the tool result that says what to tell the user fixed it, the same lesson as above.
+- **Generated text still has to be checked.** For the meeting notes, the LLM wrote discussion points and action items the user never gave. The title, date and link came from the tools, but the content of a generated document should be read before it is sent to anyone.
 - **A web API connects n8n to Python.** The RAG pipeline stays in Python (ChromaDB, the cross-encoder) and n8n calls it over HTTP, so the Lab 05 code did not have to be rebuilt in n8n.
 - **Seven tools are a lot for a 3B model.** Part D showed that more tools can send questions to the wrong tool. The read-only test only had the two tools that change nothing, so the tool choice with all seven tools still has to be checked in the chat. The Multi-agent University Assistant plan in section 7.3 splits the tools between smaller agents for this reason.
 
