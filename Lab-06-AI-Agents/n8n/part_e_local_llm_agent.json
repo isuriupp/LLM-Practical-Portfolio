@@ -1,0 +1,88 @@
+{
+  "id": "Lab06LocalLlmWf1",
+  "name": "Lab 06 - Part E - Local LLM (Ollama) Agent Test",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7a2d3c10-2b22-4d66-8e02-000000000001",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "In one sentence, what is an AI agent?",
+        "options": {
+          "systemMessage": "You are a helpful university teaching assistant. Answer briefly and clearly.",
+          "maxIterations": 3,
+          "enableStreaming": false
+        }
+      },
+      "id": "7a2d3c10-2b22-4d66-8e02-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:3b",
+        "options": {
+          "temperature": 0,
+          "numPredict": 256
+        }
+      },
+      "id": "7a2d3c10-2b22-4d66-8e02-000000000003",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        260,
+        220
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "Lab06OllamaCred1",
+          "name": "Ollama account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "pinData": {}
+}

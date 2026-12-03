@@ -179,6 +179,9 @@ def calculator(expression: str) -> str:
     Supports + - * / % ** and brackets. Example expression: (25*4)+10"""
     expression = expression.replace("×", "*").replace("÷", "/").replace("^", "**")
     expression = re.sub(r"(?<=[\d)\s])[xX](?=[\s\d(])", "*", expression)  # 25 x 4 -> 25 * 4
+    # Percentages: "15% of 2000" or "15%*2000" -> (15/100)*2000. A % between two numbers ("10 % 3") is the remainder.
+    expression = re.sub(r"(?i)(\d+(?:\.\d+)?)\s*%\s*of\b\s*", r"(\1/100)*", expression)
+    expression = re.sub(r"(\d+(?:\.\d+)?)\s*%(?=\s*(?:[*/)]|$))", r"(\1/100)", expression)
     try:
         answer = evaluate(ast.parse(expression.strip(), mode="eval").body)
     except ZeroDivisionError:

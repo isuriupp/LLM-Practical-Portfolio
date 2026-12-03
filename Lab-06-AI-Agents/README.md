@@ -14,6 +14,10 @@ Part C turns it into a RAG-powered university agent. A third tool searches the u
 
 Part D adds two Google Calendar tools, so the agent can check the user's schedule and create new events (after the user confirms them).
 
+Part E builds agents without code in **n8n**, a workflow automation tool running locally in Docker: a simple workflow, an AI agent that uses the local Ollama model, and a chat agent with Google Calendar tools that creates events only after the user approves them.
+
+The Exercise extends this into an **Intelligent University Assistant** in n8n. One chat agent searches the university handbook through the Lab 05 RAG, checks Google Calendar for free times, creates events after approval, reads and updates student records in Google Sheets, generates Google Docs and sends Gmail notifications after approval. The lab sheet's "Further, read how to plan" item is covered by planning notes for five more automations.
+
 ## 2. Part A - Calculator and Multi-Tool AI Agents
 
 ### 2.1 Calculator Agent
@@ -85,7 +89,7 @@ As the lab sheet asks, the agent has two tools:
 
 | Tool | Function name | Functionality |
 |---|---|---|
-| Calculator | `calculator` | Performs mathematical calculations (`+ - * / // % **` and brackets). |
+| Calculator | `calculator` | Performs mathematical calculations (`+ - * / // % **`, brackets and percentages such as `15% of 2000`; `%` between two numbers is the remainder). |
 | Memory Search | `search_student_memory` | Retrieves previously stored user information from SQLite. |
 
 - The calculator works out the answer in Python instead of opening Windows Calculator like in Part A, so the memory tests do not type into other programs. It uses Python's `ast` module and only accepts numbers and maths operators, so (unlike `eval()`) it can never run other Python code.
@@ -128,7 +132,7 @@ As the lab sheet asks, the agent has three tools, and the RAG search uses the RA
 | Memory Search | `search_student_memory` | Retrieves previously stored user information. | Imported from Part B |
 | RAG Search | `search_university_knowledge` | Retrieves relevant information from the university handbook. | New, uses Lab 05 |
 
-The knowledge base is the NSBM Faculty of Computing **Computing Awards Handbook** (`Lab-05-RAG-Pipeline/data/handbook.pdf`, 20 pages, 39 chunks). It is the same file as `data/Handbook.pdf` in this lab.
+The knowledge base is the Lab 05 ChromaDB index. Its main document is the NSBM Faculty of Computing **Computing Awards Handbook** (`Lab-05-RAG-Pipeline/data/handbook.pdf`, 20 pages, 39 chunks), the same file as `data/Handbook.pdf` in this lab. On this computer the index also holds the three AI & ML lecture PDFs from Lab 05's multi-PDF experiment (228 chunks, not uploaded to GitHub), so the agent shows **267 chunks** at start-up. On a fresh copy of the repository only the handbook is indexed (39 chunks). In all the runs shown in this README, the passages kept after reranking came from the handbook.
 
 ### 4.1 How the RAG Search Tool Works
 
@@ -165,7 +169,7 @@ In the lab sheet's own run, the question was saved as a memory (`[SAVED] Program
 
 ### 4.2 Design Decisions
 
-Each decision below was tested with the 12 Lab 05 evaluation questions (results in section 9.6):
+Each decision below was tested with the 12 Lab 05 evaluation questions (results in section 11.6):
 
 | Decision | Options tested | Result |
 |---|---|---|
@@ -208,7 +212,7 @@ The lab sheet asks for an API key, but a Google API key can only read public dat
 2. **Details must come from the user.** The tool checks the LLM's arguments against the user's last 3 messages: the title must use the user's own words (not only "event"), the messages must contain a date, and the start time must be a time the user really wrote (`3am` and `03:00` count as the same). If a detail is missing, it does not create anything and returns *"Missing information: ... Ask the user for the start time."* This stops the LLM from inventing details. The messages are cleared when an event is created or cancelled, so the details of an earlier event cannot be used again.
 3. **Unfinished events are remembered.** When an event is missing a detail, the details the user already gave (for example the title) are kept in `pending_event` and used when the user answers, because the small LLM often left them out of its second tool call. `pending_event` is cleared when the event is created or cancelled. A date or time that was rejected (for example a time that has already passed) is removed from it, so the user is asked for a new one.
 4. **Checks before creating.** The end time must be after the start time, the event cannot be in the past, and events at the same time are shown as a warning.
-5. **The user confirms.** The event details are shown and the event is only created if the user types `yes` (output from the fake-calendar test in section 9.8):
+5. **The user confirms.** The event details are shown and the event is only created if the user types `yes` (output from the fake-calendar test in section 11.8):
 
 ```text
 [CONFIRM] New Google Calendar event:
@@ -219,7 +223,121 @@ The lab sheet asks for an API key, but a Google API key can only read public dat
   Create this event? (yes/no):
 ```
 
-## 6. Technologies Used
+## 6. Part E - n8n Workflow Automation
+
+Files: [n8n/](./n8n/) (workflows exported from n8n as JSON)
+
+n8n is a workflow automation tool: a workflow is built by connecting nodes on a canvas instead of writing code. Its **AI Agent** node works like the Python agents in Parts A-D. A chat model node is the LLM, tool nodes are the tools, and a memory node keeps the conversation.
+
+### 6.1 Running n8n in Docker
+
+Docker Desktop (WSL 2 backend) was installed, and n8n was started with the commands from the lab sheet:
+
+```powershell
+docker volume create n8n_data
+docker run -d --name n8n --restart unless-stopped -p 5678:5678 -e GENERIC_TIMEZONE=Asia/Colombo -e TZ=Asia/Colombo -e N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n
+```
+
+n8n (version 3.4.2) then runs at http://localhost:5678, where the owner account was set up. The workflows, the credentials and the execution history are stored in the `n8n_data` Docker volume, so they are kept when the container restarts.
+
+### 6.2 Simple Workflow
+
+File: [n8n/part_e_simple_workflow.json](./n8n/part_e_simple_workflow.json)
+
+As in the lab sheet, the first workflow is **When clicking 'Execute workflow'** → **Edit Fields**. Edit Fields creates one item with three fields: `lab`, `message` and `executed_at` (`{{ $now.toISO() }}`). The result is in section 11.10.
+
+### 6.3 AI Agent with a Local LLM (Ollama)
+
+File: [n8n/part_e_local_llm_agent.json](./n8n/part_e_local_llm_agent.json)
+
+The **Ollama account** credential uses the base URL `http://host.docker.internal:11434`. Inside the n8n container, `localhost` is the container itself, so `host.docker.internal` is needed to reach Ollama on the Windows computer. A test workflow (**manual trigger** → **AI Agent** + **Ollama Chat Model** `llama3.2:3b`, temperature 0) asks *"In one sentence, what is an AI agent?"* to check the connection.
+
+### 6.4 Calendar AI Agent with Google Calendar Tools
+
+File: [n8n/part_e_calendar_agent.json](./n8n/part_e_calendar_agent.json)
+
+| Node | Settings |
+|---|---|
+| When chat message received | Chat trigger. *Response Mode: Using Response Nodes*, because the approval message is also sent in the chat |
+| AI Agent | System message (below), at most 6 iterations |
+| Ollama Chat Model | `llama3.2:3b`, temperature 0, context 8192 tokens |
+| Simple Memory | Keeps the last 10 messages of the chat session |
+| Get many events in Google Calendar | Calendar `primary`. *After* = start of today, *Before* = 7 days later, single events ordered by start time |
+| Approve calendar event | *Chat* human-in-the-loop tool with **Approve** and **Decline** buttons |
+| Create an event in Google Calendar | *Start*, *End* and *Summary* are filled in by the agent (`$fromAI(...)`), in the format `YYYY-MM-DDTHH:MM:00+05:30` |
+| Respond to Chat | Sends the agent's answer to the chat |
+
+The system message gives the current date and time and **a list of the dates for the next 7 days** ("today = Thursday 2026-12-03", "tomorrow = ..."), and tells the LLM to use the list instead of calculating dates. It also lists the two tools and says that the title, date and start time are needed for a new event, and that the LLM must ask for any that are missing.
+
+**Changes from the lab sheet's workflow:**
+
+- **Approval before creating.** The *Create an event* tool is connected through the *Approve calendar event* node, so the event is only created after the user clicks *Approve* in the chat. This follows the Part D lesson that changing a real calendar needs a confirmation step, and it is item 5 of the Exercise.
+- **Dates from a list.** In Part D, Python works out the dates. n8n has no Python step here, so the system message gives the dates and the LLM only copies them.
+- **Date-time format in the tool.** The lab sheet's own run shows the Create tool failing with *"Bad request - please check your parameters"* after the LLM wrote the start time as `11:PM`. The format `YYYY-MM-DDTHH:MM:00+05:30` is written in the tool's parameters and in the system message.
+- **Events from the start of today.** The lab sheet uses *After* = `{{ $now }}`, which leaves out the events earlier today. The agent starts at the beginning of today, so "What is on my calendar today?" lists every event of the day.
+- **Calendar `primary`.** The calendar is chosen from the list as `primary` (the user's own calendar) instead of by email address, so no email address is saved in the exported JSON. When it was set by ID, the node returned *"Calendar parameter's value is invalid"*.
+
+### 6.5 Google Auth for n8n
+
+The **Google Calendar account** credential (*Google Calendar OAuth2 API*) uses the same Google Cloud project and consent screen as Part D. n8n is a web application, so it needs an OAuth client of type **Web application** with the redirect URI `http://localhost:5678/rest/oauth2-credential/callback`. The Part D client is a *Desktop app*. After *Sign in with Google*, n8n keeps the token encrypted in its Docker volume. The exported workflows only contain the credential's name and ID, never the client secret or the token.
+
+A read-only copy of the agent (**Lab 06 - Part E - Calendar AI Agent read-only test (CLI)**, [n8n/part_e_calendar_agent_cli_test.json](./n8n/part_e_calendar_agent_cli_test.json)) uses a manual trigger and three test questions instead of the chat, so it can be run with `n8n execute` from the command line. It has no Create tool, so it cannot change the calendar.
+
+## 7. Exercise - Intelligent University Assistant (n8n)
+
+Files: [n8n/exercise_university_assistant.json](./n8n/exercise_university_assistant.json), [n8n/exercise_generate_doc_subworkflow.json](./n8n/exercise_generate_doc_subworkflow.json), [notebooks/university_rag_api.py](./notebooks/university_rag_api.py), [n8n/student_records_sample.csv](./n8n/student_records_sample.csv)
+
+### 7.1 Design
+
+One n8n AI Agent with seven tools covers the eight points of the exercise:
+
+| # | The system should | Node(s) |
+|---|---|---|
+| 1 | Receive requests through a chat interface | **When chat message received** (n8n chat) → **Respond to Chat** |
+| 2 | Understand the user's request using an AI Agent | **University Assistant Agent** + **Ollama Chat Model** (`llama3.2:3b`) + **Simple Memory** |
+| 3 | Retrieve university information using RAG | `search_university_knowledge`: **HTTP Request Tool** → `university_rag_api.py` → Lab 05 RAG |
+| 4 | Check Google Calendar for available times | `check_calendar_availability`: **Google Calendar Tool** (*Availability*) |
+| 5 | Create calendar events after approval | **Approve calendar event** (Chat approval) → `create_calendar_event` (**Google Calendar Tool**) |
+| 6 | Read and update student records in Google Sheets | `read_student_record` (*Get Rows*) and `update_student_record` (*Update Row*, matched by `student_id`): **Google Sheets Tool** |
+| 7 | Generate documents using Google Docs | `generate_document`: **Call n8n Workflow Tool** → sub-workflow *Create Google Doc* → *Insert Document Text* → returns the link |
+| 8 | Send notifications through Gmail | **Approve email** (Chat approval) → `send_email_notification` (**Gmail Tool**) |
+
+The system message uses the same ideas as Parts C-E:
+
+- **Dates.** The current date and the list of dates for the next 7 days, with the format `YYYY-MM-DDTHH:MM:00+05:30`. If the user gives no end time, the end is one hour after the start.
+- **Search.** Every university question goes to `search_university_knowledge` with the user's full question (the Part C lesson). The answer must come only from the passages, with page numbers.
+- **Events.** Before creating an event, the agent checks that the time is free.
+- **Missing details.** The agent must ask for a missing student ID or email address and never invent student IDs, email addresses, facts or links.
+- **Approvals.** If a tool fails or the user declines an approval, the agent says so.
+
+Creating an event and sending an email go through a **Chat approval** node, so nothing is created or sent until the user clicks *Approve* or *Send*. Reading the handbook, the calendar and the student records changes nothing, so it is not approved.
+
+**Student records.** [n8n/student_records_sample.csv](./n8n/student_records_sample.csv) has 8 made-up students (`student_id, name, email, programme, year, gpa, advisor, status, notes`, with `example.edu` email addresses). It is imported into a Google Sheet with a tab called `Students`.
+
+### 7.2 University RAG API
+
+n8n runs inside Docker and cannot import Python code. [notebooks/university_rag_api.py](./notebooks/university_rag_api.py) therefore makes the Lab 05 knowledge base available over HTTP with FastAPI:
+
+| Endpoint | Returns |
+|---|---|
+| `GET /health` | `{"status": "ok", "chunks": 267}` |
+| `GET /search?query=...` | The handbook passages for the question as plain text, in the same format as the Part C tool (`[Source N] handbook.pdf, page P` + text), or *"No relevant information found in the university handbook ..."* |
+
+The search is the same as in Part C: 10 chunks from ChromaDB, cross-encoder reranking to the best 4, and the Lab 05 threshold of `-2.5`. The Part C step that adds the course from SQLite to "my degree" is not used, because the n8n chat user is not the user in the local SQLite memory. The API runs on the Windows computer (`python university_rag_api.py`, port 8000), and n8n calls it at `http://host.docker.internal:8000/search`. A second workflow, **Lab 06 - Exercise - RAG Tool Test** ([n8n/exercise_rag_tool_test.json](./n8n/exercise_rag_tool_test.json)), tests only this tool, without any Google sign-in.
+
+### 7.3 Further Reading - Planning n8n Automations
+
+The lab sheet ends with *"Further, read how to plan"* and five example systems. [n8n/further_reading_workflow_plans.md](./n8n/further_reading_workflow_plans.md) sets out a 10-question planning method (outcome, trigger, inputs, authentication, processing, actions, state, human approval, failure handling, testing) and uses it to plan each system. These are plans only and were not built:
+
+| System | Trigger → main nodes |
+|---|---|
+| Weather Notification System | Daily schedule → Open-Meteo (HTTP) → IF heavy rain or heat → LLM wording → Gmail |
+| GitHub Activity Monitor | Daily schedule → GitHub (commits, pull requests, issues) → only new items → LLM summary → message |
+| Currency Rate Monitoring | Hourly schedule → exchange-rate API → compare with the last saved rate → alert if the change is 1% or more |
+| Multi-agent University Assistant | Chat → router agent → academic, scheduling, records and communications agents, each with only a few tools |
+| Automated Research Monitoring | Weekly schedule → arXiv + RSS → remove duplicates → LLM summary and relevance score → Google Docs + Gmail |
+
+## 8. Technologies Used
 
 | Component | Technology |
 |---|---|
@@ -237,8 +355,11 @@ The lab sheet asks for an API key, but a Google API key can only read public dat
 | Calendar (Part D) | Google Calendar API v3 (`google-api-python-client`) |
 | Authentication (Part D) | Google OAuth 2.0 (`google-auth-oauthlib`) |
 | Time zone (Part D) | `zoneinfo` + `tzdata` (`Asia/Colombo`) |
+| Workflow automation (Part E, Exercise) | n8n 3.4.2 in Docker Desktop (AI Agent, Ollama Chat Model, Simple Memory, Chat approval nodes) |
+| Google tools in n8n (Part E, Exercise) | Google Calendar, Google Sheets, Google Docs and Gmail nodes with OAuth 2.0 (Web application client) |
+| RAG API for n8n (Exercise) | FastAPI + uvicorn |
 
-## 7. Project Structure
+## 9. Project Structure
 
 ```text
 Lab-06-AI-Agents/
@@ -250,6 +371,17 @@ Lab-06-AI-Agents/
 │   └── Handbook.pdf                  # PDF found by the File Search test (same file as Lab 05's handbook.pdf)
 ├── memory/                           # created at runtime, not uploaded (.gitignore)
 │   └── agent_memory.db               # Part B/C - long-term SQLite memory
+├── n8n/                              # workflows exported from n8n (import with "Import from File")
+│   ├── part_e_simple_workflow.json               # Part E - Execute workflow -> Edit Fields
+│   ├── part_e_local_llm_agent.json               # Part E - AI Agent with the local Ollama model
+│   ├── part_e_calendar_agent.json                # Part E - chat agent with Google Calendar tools + approval
+│   ├── part_e_calendar_agent_cli_test.json       # Part E - read-only copy for command-line tests
+│   ├── exercise_university_assistant.json        # Exercise - Intelligent University Assistant
+│   ├── exercise_generate_doc_subworkflow.json    # Exercise - Google Docs sub-workflow (generate_document tool)
+│   ├── exercise_rag_tool_test.json               # Exercise - test of the RAG tool only
+│   ├── exercise_university_assistant_cli_test.json  # Exercise - read-only copy for command-line tests
+│   ├── student_records_sample.csv                # Exercise - made-up student records for Google Sheets
+│   └── further_reading_workflow_plans.md         # Exercise - "Further, read how to plan"
 ├── notebooks/
 │   ├── calculator_agent.py           # Part A - Calculator Agent
 │   ├── multi_tool_agent.py           # Part A - Exercise: Multi-Tool Agent
@@ -257,6 +389,7 @@ Lab-06-AI-Agents/
 │   ├── rag_agent.py                  # Part C - RAG-powered AI Agent
 │   ├── google_calendar.py            # Part D - Google Auth + Calendar API
 │   ├── calendar_agent.py             # Part D - Agent with Google Calendar tools
+│   ├── university_rag_api.py         # Exercise - Lab 05 RAG as a web API for n8n
 │   └── requirements.txt
 ├── screenshots/
 │   ├── 01-part-a-calculator-result.png
@@ -265,7 +398,7 @@ Lab-06-AI-Agents/
 └── test.txt                          # created by the File Creation test
 ```
 
-Part C also uses these Lab 05 files (they are imported, not copied):
+Part C and the RAG API also use these Lab 05 files (they are imported, not copied):
 
 ```text
 Lab-05-RAG-Pipeline/
@@ -276,9 +409,9 @@ Lab-05-RAG-Pipeline/
     └── rag_pipeline.py               # dense search + cross-encoder reranking
 ```
 
-## 8. Setup Instructions
+## 10. Setup Instructions
 
-### 8.1 Check the Ollama Model
+### 10.1 Check the Ollama Model
 
 ```powershell
 ollama list
@@ -292,14 +425,14 @@ llama3.2:3b             a80c4f17acd5    2.0 GB    4 weeks ago
 
 If `llama3.2:3b` is missing, download it with `ollama pull llama3.2:3b`.
 
-### 8.2 Install the Libraries
+### 10.2 Install the Libraries
 
 ```powershell
 cd Lab-06-AI-Agents\notebooks
 pip install -r requirements.txt
 ```
 
-### 8.3 Run the Agents
+### 10.3 Run the Agents
 
 **Calculator Agent**
 
@@ -339,9 +472,35 @@ Type a question after `You:` and type `exit` to close the program. Do not use th
 
 To make the memory agent forget everything, close it and delete the `memory` folder.
 
-## 9. Results and Evidence
+### 10.4 n8n Workflows (Part E and Exercise)
 
-### 9.1 Calculator Agent
+1. Start Docker Desktop and n8n with the commands in section 6.1, then open http://localhost:5678.
+2. Create the **Ollama account** credential with the base URL `http://host.docker.internal:11434`.
+3. For the Google nodes, enable the Google Calendar API, Google Sheets API, Google Drive API, Google Docs API and Gmail API in the Google Cloud project. Create an OAuth client of type *Web application* with the redirect URI `http://localhost:5678/rest/oauth2-credential/callback`.
+4. In n8n, create the credentials *Google Calendar OAuth2 API*, *Google Sheets OAuth2 API*, *Google Docs OAuth2 API* and *Gmail OAuth2 API* with that client ID and secret, and click *Sign in with Google* for each.
+5. Import the JSON files from `n8n/` (*Workflows* → *Import from File*). Then choose the credentials in the Google nodes, and the *Generate Google Doc* sub-workflow in the `generate_document` node.
+6. For the Exercise:
+   - Import `n8n/student_records_sample.csv` into a new Google Sheet and rename its tab to `Students`.
+   - Paste the sheet's URL into `read_student_record` and `update_student_record`.
+   - In `update_student_record`, leave the `student_id`, `status` and `notes` fields as the `$fromAI(...)` expressions, and do not fill in the other columns. If a field has a fixed value, the agent cannot set it, and every update writes that value.
+   - Keep the RAG API running in a terminal:
+
+   ```powershell
+   cd Lab-06-AI-Agents\notebooks
+   python university_rag_api.py
+   ```
+
+7. Open the workflow and click **Open chat**.
+
+The read-only test workflows can also be run from the command line:
+
+```powershell
+docker exec -e N8N_RUNNERS_BROKER_PORT=5690 n8n n8n execute --id=Lab06UniAssistCli --rawOutput
+```
+
+## 11. Results and Evidence
+
+### 11.1 Calculator Agent
 
 ```text
 CALCULATOR AI AGENT
@@ -374,7 +533,7 @@ Agent: The result of the calculation 25 x 4 is 100.
 
 *Figure 1: The agent opened Windows Calculator and entered 7*4 automatically.*
 
-### 9.2 Multi-Tool Agent - Testing All the Tools
+### 11.2 Multi-Tool Agent - Testing All the Tools
 
 The lab sheet uses the folder `D:\MSC AI`. This laptop does not have a `D:` drive, so the Lab 06 folder was used instead:
 `C:\Users\user\yr3\assingments\LLM-Practical-Portfolio\Lab-06-AI-Agents` (written as `<Lab 06 folder>` below).
@@ -455,7 +614,7 @@ You: Create a file called test.txt in C:\Users\user\yr3\assingments\LLM-Practica
 Agent: What would you like to do next?
 ```
 
-### 9.3 Error Handling Tests
+### 11.3 Error Handling Tests
 
 Both programs were also tested with inputs that could cause errors. Neither program crashed (both ended with exit code 0), and every problem was reported to the user.
 
@@ -486,7 +645,7 @@ Agent: The file test.txt already exists in the specified location. The action fa
 
 *Figure 3: Test 3 - the agent opened a new Notepad tab and typed "Hello Students".*
 
-### 9.4 Memory Agent - Without Memory and With Memory
+### 11.4 Memory Agent - Without Memory and With Memory
 
 The lab sheet conversation was tested with both modes of `memory_agent.py`.
 
@@ -711,7 +870,7 @@ Agent: Hi Thilini! I remember that your name is Thilini. Is there anything else 
 
 In the lab sheet's own output, "Hi Im Thilini" gave `[MEMORY] No new information to save.` and `No matching memories found.` This agent recognises "Im <Name>", so the name was saved and found.
 
-### 9.5 Memory Agent - Repeated Tests
+### 11.5 Memory Agent - Repeated Tests
 
 Because single runs can be lucky, the agent was tested with the same checks for 6 different names (Alex, Thilini, Sam, Kasun, Maya, Nimal):
 
@@ -739,7 +898,7 @@ The first version of the prompt only passed 25 of 36 checks, so the prompt was i
 
 The final version was then tested with 6 new names it had not been tuned on (Nadeesha, John, Priya, Ravi, Emma, Dilshan) and also passed **48/48**.
 
-### 9.6 RAG Agent - Lab 05 Evaluation Questions
+### 11.6 RAG Agent - Lab 05 Evaluation Questions
 
 The RAG agent was tested with the 12 questions from Lab 05 ([eval_dataset.json](../Lab-05-RAG-Pipeline/evaluation/eval_dataset.json)): 8 that the handbook can answer and 4 that it cannot (tuition fee, hostel, 2027 exam dates, the Dean's name and room). Each question was asked in a new conversation and scored with the Lab 05 functions from `evaluate.py`:
 
@@ -775,7 +934,7 @@ The agent used the RAG tool for all 12 questions. With only 8 answerable questio
 - **Q10 (hostel):** the agent said the fee is not in the handbook, but it also said *"NSBM provides on-campus student hostel accommodation"*, which the handbook does not say. (An earlier run said the opposite.) The abstention check counts this answer as correct, but part of it is unsupported.
 - **Q03 (Multimedia internship):** the answer "90 days long" is correct but scores 50% because the keyword is written `90-day` (the same scoring problem as in Lab 05).
 
-### 9.7 RAG Agent - Conversation and Tool-Order Tests
+### 11.7 RAG Agent - Conversation and Tool-Order Tests
 
 **Session 1** (new memory database):
 
@@ -938,7 +1097,7 @@ Agent: I'm not sure which degree programme you're studying. Could you please tel
 | Memory + RAG | "What are the Year 4 core modules of my degree?", "Which modules will I study in Year 4 of my degree?" | Failed: the LLM shortened the search to "Year 4 core modules of degree" or "Year 4 modules", so "my degree" was lost, and the answers listed modules from other years or degrees |
 | RAG, then calculator | "How long is the internship in days? How many weeks is that?" and 2 other wordings | 0/3: the agent never used the calculator after searching. In some runs it skipped the search and invented the number of days (`90*7 = 630`) |
 
-### 9.8 Calendar Agent - Tests with a Fake Calendar
+### 11.8 Calendar Agent - Tests with a Fake Calendar
 
 Before using the real Google Calendar, the agent was tested with a **fake calendar**: `get_events`, `insert_event` and the `yes/no` question were replaced in the test, so the tool choice, the dates and times, and the confirmation step could be checked without changing a real calendar. The tests use Thursday, 03 December 2026 at 01:10 (Sri Lanka time) as the current time (after the last fixes they were re-run with the clock fixed at this time), and every event in them is on that day before 04:00. The fake calendar had an online lecture (02:00-02:30) and a team meeting (03:00-03:30).
 
@@ -968,9 +1127,9 @@ Before using the real Google Calendar, the agent was tested with a **fake calend
 | The user declined "Gym today at 10:30am", then typed "Create an event for me", and the agent offered Gym at 10:30 again. The check only looked for *any* date and time in the user's last messages, so the declined request passed it | The start time must be a time the user wrote, the title must use the user's words, and the user's messages are cleared when an event is created or cancelled |
 | After "Gym today at 2:30am" failed because the time had passed, the next request reused 02:30 from `pending_event` and failed again | A rejected date or time is removed from `pending_event` |
 
-The last two problems were found by a dry run of the screenshot conversation (section 9.9) with the fake calendar, because each test above starts a new conversation.
+The last two problems were found by a dry run of the screenshot conversation (section 11.9) with the fake calendar, because each test above starts a new conversation.
 
-### 9.9 Calendar Agent - Real Google Calendar
+### 11.9 Calendar Agent - Real Google Calendar
 
 **Google Auth** (`python google_calendar.py`): the browser opened, I signed in with my Google account and allowed calendar access, and the token was saved:
 
@@ -1057,9 +1216,66 @@ Agent: The Gym event was cancelled.
 - "Gym" overlapped with the new event, so a warning was shown, and it was not created because the answer to the confirmation was `no`.
 - The LLM shortened the title "Lab 6 test event" to "Lab 6 test". The confirmation step shows the title, so the user can answer `no` if it is wrong.
 
-## 10. Observations
+### 11.10 n8n - Part E Workflows
 
-### 10.1 Part A - Calculator and Multi-Tool Agents
+The workflows were run with `n8n execute` on Thursday, 03 December 2026 at about 11:40 (Sri Lanka time).
+
+**Simple workflow** (Edit Fields output, 32 ms):
+
+```json
+{"lab": "Lab 06 - AI Agents (Part E)", "message": "n8n is running locally in Docker", "executed_at": "2026-12-03T11:40:37.328+05:30"}
+```
+
+**AI Agent with the local LLM** (8.6 s). For *"In one sentence, what is an AI agent?"* `llama3.2:3b` answered through the Ollama credential:
+
+> An AI agent is a software program that uses artificial intelligence and machine learning to make decisions, take actions, and interact with its environment, often with the goal of achieving a specific objective or goal.
+
+**Calendar agent, read-only test.** The real calendar had one event that day, *Lab 6 test* from 02:00 to 03:00. The test was run at 02:18 and again at 11:40:
+
+| Question | Tool | Answer at 02:18 | Answer at 11:40 |
+|---|---|---|---|
+| What is on my calendar today? | Get many events | *Lab 6 test, Thursday 03 December 2026, Start Time 02:00* (correct) | Same (correct) |
+| Am I free today at 2:30am? | Get many events | *"... 02:00am - 03:00am. You are not free at 2:30am"* (correct) | *"You have an event titled "Lab 6 test" scheduled for today at 2:30am."* (busy is right, the time is wrong) |
+| Do I have anything after 3am today? | Get many events | *"You have a lab test scheduled for 2:00 AM - 3:00 AM today."* (wrong, nothing is after 03:00) | *"... December 3, 2026, 2:00 AM - 3:00 AM."* (wrong) |
+
+The agent always used the calendar tool and found the event, but it could not reliably compare times: 2/3 correct at 02:18 and 1/3 at 11:40. The first run of this test failed with *"Calendar parameter's value is invalid"* because the calendar was set by ID. Choosing `primary` from the list fixed it.
+
+### 11.11 n8n - Exercise: Intelligent University Assistant
+
+**RAG tool test** (only `search_university_knowledge`, no Google sign-in). The agent searched *"Intrusion Prevention, Detection & Response module code and credit value"*, the API returned handbook page 17, and the answer was *"The module code for Intrusion Prevention, Detection & Response is CN403.3, and the credit value is 3."* This is correct.
+
+**Read-only test of the University Assistant.** This test uses the same system message, model and settings as the chat workflow. It has only the two tools that change nothing: the handbook search and the calendar availability check. After the fixes below, all 6 answers were correct:
+
+| Question | Tool call | Answer |
+|---|---|---|
+| What is the module code and credit value for Intrusion Prevention, Detection & Response? | `search_university_knowledge` | CN403.3, 3 credits |
+| How many credits are needed for the BSc (Hons) in Computer Science degree? | `search_university_knowledge` | *"The handbook does not say."* (the handbook gives no total) |
+| Does the internship module count towards the GPA? | `search_university_knowledge` (full question) | Does not count towards the GPA but counts for the Level 3 credits (pages 17, 14, 11) |
+| What is the monthly hostel fee? | `search_university_knowledge` → no passages | *"The university handbook does not contain information on the monthly hostel fee."* |
+| Am I free today from 6pm to 7pm? | `check_calendar_availability` 18:00-19:00 → `available: true` | Free, and offered to create an event |
+| Am I free tomorrow at 10am? | `check_calendar_availability` 2026-12-04 10:00-11:00 → `available: true` | Free, and offered to create an event |
+
+| Problem in an earlier version | Fix |
+|---|---|
+| The calendar tools had no Google credential, and the chat trigger and approval nodes were missing the settings of the Part E agent | The *Google Calendar account* credential, calendar `primary` from the list, *Response Mode: Using Response Nodes*, a *Respond to Chat* node and webhook IDs for the approval nodes were added, as in Part E |
+| The system message showed an example date-time that was today's date, and the student ID tools had the example `CS2023001`, which the LLM could copy as facts | The list of dates (Part E) and descriptions without example values (*"Student ID exactly as the user typed it"*) |
+| For the credits question the API returned the passages as JSON and the agent answered *"360 credits"*. No total credit value is in the handbook | The API returns plain text in the Part C format instead, and the tool asks for the user's full question (the LLM passed it word for word for 1 of the 3 handbook questions). The agent then answered *"120 credits"*, which was still invented. Repeating *"If they do not contain the answer, tell the user the handbook does not say"* **after** the passages fixed it |
+| "Am I free tomorrow at 10am?" checked 08:00-10:00 | The system message and the tool say the start is the time the user asked for and the end is one hour later → 10:00-11:00 |
+
+**Google Sheets and Gmail checks** (command line, after the Sheets and Gmail credentials were created):
+
+| Test | Result |
+|---|---|
+| Read the whole `Students` tab | 8 rows, columns `student_id` to `notes` |
+| Agent with only `read_student_record`: *"Show me the record of student CS2023001"* | Tool call `{"student_id": "CS2023001"}`; the answer listed Alex Perera's record (BSc (Hons) in Computer Science, year 3, GPA 3.42, advisor Dr. N. Silva, Active) |
+| Agent with `read_student_record` and `update_student_record`: *"Update student CS2023001: set the status to On internship and the note to Internship started in December 2026"* | Tool call `{"student_id": "CS2023001", "status": "On internship", "notes": "Internship started in December 2026"}`. Reading the sheet again showed the new status and note. The row was then set back to *Active* with an empty note |
+| Gmail credential: list the mailbox labels (no email read or sent) | 15 labels, including `INBOX` |
+
+The first version of `update_student_record` used in n8n had fixed values typed into every column, for one student ID that was not in the sheet. The agent could not set the student ID, status or note, so the `$fromAI(...)` fields were restored (section 10.4, step 6).
+
+## 12. Observations
+
+### 12.1 Part A - Calculator and Multi-Tool Agents
 
 - **Tool selection worked well.** At temperature 0, `llama3.2:3b` chose the correct tool for all six test queries. It also turned "25 x 4" into the expression `25*4` by itself.
 - **The answer comes from the tool, not the LLM.** The system prompt tells the LLM never to calculate by itself, so the number in the answer is the one the calculator tool returned.
@@ -1070,7 +1286,7 @@ Agent: The Gym event was cancelled.
 - **Window titles need an exact match.** Searching for windows whose title *contains* "Calculator" also finds the VS Code window, because the open file is called `calculator_agent.py`. The tools therefore check the exact title of the active window before typing.
 - **Each request uses two LLM calls**, one to choose the tool and one to write the final answer, so each answer took a few seconds on the local model.
 
-### 10.2 Part B - Memory Agent
+### 12.2 Part B - Memory Agent
 
 - **Both kinds of memory are needed.** Short-term memory answered "Add 50 to that" and "What is my name?" in the same session, but it was empty after a restart. SQLite long-term memory still had the name and course after the restart.
 - **The "do not know" rule made the agent forget.** With *"If the memory search finds nothing, say you do not know"* in the system prompt, `llama3.2:3b` often answered *"I don't have any information about your name"* even when the tool result said *"The user's name is Alex."* Moving this instruction into the tool result, so the LLM only sees it when nothing was found, fixed this (recall after restart went from 3/6 to 6/6).
@@ -1079,9 +1295,10 @@ Agent: The Gym event was cancelled.
 - **The agent did not invent facts it did not have.** For "How old am I?" the memory search found nothing, and in every test the agent said it did not know instead of guessing an age.
 - **The small model calls a tool for almost every message.** In memory mode it searched the memory even for "My name is Alex." In no-memory mode it called the calculator with `'Hello Alex'`, even with the rule *"For messages that are not maths, reply without using a tool."* The tool returned an `Error:` and the final answer was still correct.
 - **Long conversations make the answers repetitive.** Later in session 2, the agent repeated the course and university in answers to "What is my name?". The facts were true, but the LLM copies the style of its earlier answers from the short-term memory.
+- **Percentages needed their own rule.** For *"What is 15% of 2000?"* the LLM passed `15% of 2000` to the calculator. The calculator only knew `%` as the remainder, so it returned an error, and the LLM then worked out the answer by itself, once giving the wrong answer *30,000*. The calculator now turns `15% of 2000` and `15%*2000` into `(15/100)*2000` (= 300) and keeps `10 % 3` as the remainder (= 1). After the change, the LLM's percentage answers came from the tool. The example `15% of 2000` was first also added to the tool's description, but the LLM copied it: for "My name is Alex." (no-memory mode) it calculated `15% of 2000`, and in Part C it sent *"What is the monthly hostel fee?"* to the calculator with an invented `1000/12`. The example was removed again, and the percentages are only handled in the code.
 - **Saving facts with patterns is reliable but limited.** Facts are saved with fixed sentence patterns, so wrong facts are never saved, but sentences such as "I'm called Alex", "I am 21" or "My course is Software Engineering" are not recognised.
 
-### 10.3 Part C - RAG-Powered Agent
+### 12.3 Part C - RAG-Powered Agent
 
 - **The agent did better than the Lab 05 pipelines on the same questions.** With the same retrieval (ChromaDB + cross-encoder), the agent reached 86.5% fact recall against 68.8% and 67.7% in Lab 05, found the right page for 8/8 questions and declined all 4 unanswerable questions, in about the same time as Lab 05's Naive RAG. With only 12 questions this is a small test.
 - **What is searched matters most.** When the agent wrote its own short search words, it often left out the important words (for example "UGC-approved"), retrieved the wrong pages and then invented an answer, such as a degree called *"Bachelor of Science in Computing (BS(C))"*. Telling the tool to take the user's full question word for word was the biggest single improvement (57.1% to 79.2% fact recall, 5/8 to 8/8 correct pages).
@@ -1092,7 +1309,7 @@ Agent: The Gym event was cancelled.
 - **The LLM still adds outside knowledge.** Even with *"Answer only from them"*, the answer to the lab sheet question added topic lists (algorithms, network protocols, ...) that are not in the retrieved passages, and it listed degree programmes instead of subjects.
 - **Start-up takes about 20 seconds** because ChromaDB, sentence-transformers and the cross-encoder are loaded. After that, each answer took about 5 to 15 seconds.
 
-### 10.4 Part D - Google Calendar Agent
+### 12.4 Part D - Google Calendar Agent
 
 - **OAuth, not an API key.** An API key cannot read a private calendar, so the agent uses an OAuth client (Desktop app). The first run opens the browser to sign in, and the saved token is used after that.
 - **The LLM invents details that are missing.** When the user did not give a time, `llama3.2:3b` filled one in and the event was created. For "Create an event for me" it invented both a title and a time. Checking the LLM's arguments against what the user actually wrote fixed this. The system prompt rule *"If one of them is missing, ask the user for it"* alone was not enough.
@@ -1100,9 +1317,24 @@ Agent: The Gym event was cancelled.
 - **The small LLM forgets details between messages.** After the user answered the time question, the LLM called the tool again without the title it had used before. Keeping the unfinished event in the tool (`pending_event`) solved this. This is a kind of working memory that lasts until the event is created or cancelled.
 - **A confirmation step is important for actions that change things.** Reading the calendar is safe, but creating an event changes the user's real calendar, so the program always shows the details and waits for `yes`. This also protects against wrong titles (the LLM shortened "Lab 6 test event" to "Lab 6 test"), which the tool cannot check.
 - **Dates are handled in Python.** The LLM copied words such as `'today'`, `'Thursday'` and `'2026-12-03'` correctly, and `parse_date()` turned them into the right dates. The LLM never had to calculate a date.
-- **More tools can change the routing of old questions.** With five tools, *"What is the monthly hostel fee?"* went to the calculator instead of the handbook search. Testing the old Part C questions again showed this, and naming *fees* in the RAG tool description fixed it.
+- **More tools can change the routing of old questions.** With five tools, *"What is the monthly hostel fee?"* went to the calculator instead of the handbook search. Testing the old Part C questions again showed this, and naming *fees* in the RAG tool description fixed it in a new conversation. In the middle of a conversation it still failed: 5 university questions (hostel fee, tuition fee, internship length, exam fee, library) and 2 maths questions were each asked after 4 different conversation starts, and the agent used the right tool 25/28 times. The hostel and internship questions went to the calculator after *"Create an event for me"* or *"What is on my calendar today?"*. Adding the system prompt line *"Questions about fees, accommodation or other university services: use search_university_knowledge, not the calculator."* raised this to **28/28**, and the 13 fake-calendar tests still passed. A hint in the calculator's error message was also tried (15/18), but when it failed, the agent told the user to *"use the search_university_knowledge tool"* instead of calling it.
 
-## 11. Learning Outcomes
+### 12.5 Part E - n8n
+
+- **The same agent, without code.** n8n's AI Agent node does what `run_agent()` does in Python. The Ollama Chat Model node is the LLM, the Google Calendar nodes are the tools, `$fromAI(...)` fills in the tool arguments, and Simple Memory is the short-term memory. No code was needed, but the LLM's arguments cannot be checked in code the way they are in Part D. The checks have to be in the system message, the tool settings or an approval step.
+- **Docker networking.** Inside the container, `localhost` is the container itself, so both Ollama and the RAG API are reached at `host.docker.internal`.
+- **A human approval step replaces the `yes/no` question.** The *Chat* approval node stops the workflow and shows Approve and Decline buttons in the chat, like the confirmation in Part D.
+- **Raw calendar data is hard for a small model.** The Calendar node gives the LLM each event's full data (IDs, links, creator, start and end with time zones). The agent found the events every time, but only 3 of its 6 answers were correct, and every wrong answer was about comparing times. In Part D, Python gives the LLM a short list such as `02:00-03:00 Lab 6 test`, and the time checks are done in code.
+- **Credentials stay out of the repository.** n8n keeps the OAuth tokens encrypted in its Docker volume, and the exported JSON only names the credential. Using `primary` instead of the calendar's email address also keeps the email address out of the files.
+
+### 12.6 Exercise - Intelligent University Assistant
+
+- **Lessons from the Python agents carried over to n8n.** Search with the user's full question (Part C), give the LLM dates instead of letting it calculate them (Part D), keep examples out of tool descriptions (Part B), and ask the user before changing anything (Part D). All of these went into the n8n system message and tool settings.
+- **Where an instruction is placed matters.** *"If they do not contain the answer, say the handbook does not say"* before the passages did not stop an invented answer (*"360 credits"*, then *"120 credits"*). The same sentence after the passages, where the LLM reads it last, did. This is like Part B and Part C, where instructions worked best in the tool result.
+- **A web API connects n8n to Python.** The RAG pipeline stays in Python (ChromaDB, the cross-encoder) and n8n calls it over HTTP, so the Lab 05 code did not have to be rebuilt in n8n.
+- **Seven tools are a lot for a 3B model.** Part D showed that more tools can send questions to the wrong tool. The read-only test only had the two tools that change nothing, so the tool choice with all seven tools still has to be checked in the chat. The Multi-agent University Assistant plan in section 7.3 splits the tools between smaller agents for this reason.
+
+## 13. Learning Outcomes
 
 Through this laboratory, I learned how to:
 
@@ -1122,8 +1354,13 @@ Through this laboratory, I learned how to:
 - Connect Python to the Google Calendar API with OAuth 2.0 and keep the credentials out of GitHub.
 - Add a confirmation step before an agent changes something, and check the LLM's tool arguments against what the user really said.
 - Test an agent that uses an external service with a fake version of that service.
+- Run n8n locally in Docker and connect it to a local Ollama model with `host.docker.internal`.
+- Build an AI agent in n8n with a chat trigger, a chat model, memory and tool nodes, and add a human approval step before actions.
+- Connect n8n to Google Calendar, Sheets, Docs and Gmail with OAuth 2.0 credentials.
+- Share a Python RAG pipeline with n8n through a small web API (FastAPI).
+- Plan an automation before building it: trigger, inputs, authentication, processing, actions, state, approval, failure handling and testing.
 
-## 12. Conclusion
+## 14. Conclusion
 
 Part A showed how an LLM can be turned into an agent that performs real actions on a computer. The calculator agent opened Windows Calculator and entered calculations automatically, and the multi-tool agent correctly chose between six tools to calculate, get the date and time, write in Notepad, search for files, create files and show system information.
 
@@ -1132,3 +1369,7 @@ Part B gave the agent memory. Short-term memory let it answer follow-up question
 Part C added a RAG search tool built on the Lab 05 pipeline, so the agent can answer questions about the university handbook as well as calculate and remember the user. On the 12 Lab 05 evaluation questions it reached 86.5% fact recall, found the right page every time and declined all unanswerable questions. The main limits are those of the small model: it does not combine two tools in a row, and it sometimes adds information that is not in the handbook.
 
 Part D connected the agent to Google Calendar with OAuth 2.0 and added tools to check the schedule and create events. Python handles the dates and times, the tool checks that the details came from the user, and the user confirms every new event. With these checks, the agent passed all 13 tests with a fake calendar, including asking for missing details instead of inventing them. On the real Google Calendar, it read the schedule, created a confirmed event and read it back, and did not create an event when the answer was no.
+
+Part E rebuilt the agent without code in n8n, running in Docker with the same local `llama3.2:3b` model. The simple workflow and the Ollama agent worked, with Ollama reached at `host.docker.internal`. The calendar agent read the real calendar, and an approval step in the chat replaces the `yes/no` question of Part D. Comparing times in the raw calendar data was unreliable for the small model.
+
+The Exercise combined everything in one Intelligent University Assistant: chat, an AI agent with memory, the Lab 05 RAG through a FastAPI service, calendar availability, events and emails after approval, Google Sheets student records and Google Docs. In the read-only test it answered all 6 handbook and availability questions correctly. Getting there needed the same lessons as the Python agents: search with the user's full question, give the LLM the dates, and put the "do not guess" instruction where the LLM reads it last.

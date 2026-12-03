@@ -1,0 +1,125 @@
+{
+  "id": "Lab06RagToolTest",
+  "name": "Lab 06 - Exercise - RAG Tool Test (no Google sign-in needed)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2c3d4e5-6f66-4baa-c006-000000000001",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "What is the module code and credit value for Intrusion Prevention, Detection & Response?",
+        "options": {
+          "systemMessage": "You are the NSBM Intelligent University Assistant. For ANY university question call search_university_knowledge, then answer ONLY from its results and mention the page number.",
+          "maxIterations": 4,
+          "returnIntermediateSteps": true,
+          "enableStreaming": false
+        }
+      },
+      "id": "b2c3d4e5-6f66-4baa-c006-000000000002",
+      "name": "University Assistant Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:3b",
+        "options": {
+          "temperature": 0,
+          "numPredict": 512
+        }
+      },
+      "id": "b2c3d4e5-6f66-4baa-c006-000000000003",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        160,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "Lab06OllamaCred1",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search the NSBM Faculty of Computing handbook (Lab 05 RAG knowledge base) for degree programmes, modules, module codes, credits, core/elective status, internships, GPA rules, partner universities and contact details. Returns handbook passages with page numbers.",
+        "url": "http://host.docker.internal:8000/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $fromAI('query', 'What to look up in the university handbook', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2c3d4e5-6f66-4baa-c006-000000000004",
+      "name": "search_university_knowledge",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        360,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "University Assistant Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "University Assistant Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_university_knowledge": {
+      "ai_tool": [
+        [
+          {
+            "node": "University Assistant Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Colombo",
+    "availableInMCP": true
+  },
+  "pinData": {}
+}

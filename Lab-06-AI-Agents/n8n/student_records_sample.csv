@@ -1,0 +1,9 @@
+student_id,name,email,programme,year,gpa,advisor,status,notes
+CS2023001,Alex Perera,alex.perera@students.example.edu,BSc (Hons) in Computer Science,3,3.42,Dr. N. Silva,Active,
+CS2023002,Nimali Fernando,nimali.fernando@students.example.edu,BSc (Hons) in Computer Science,3,3.78,Dr. N. Silva,Active,
+SE2022014,Kasun Jayasinghe,kasun.jayasinghe@students.example.edu,BSc (Hons) in Software Engineering,4,3.05,Ms. R. Dias,Active,
+SE2024007,Tharushi Wickrama,tharushi.wickrama@students.example.edu,BSc (Hons) in Software Engineering,2,2.88,Ms. R. Dias,Active,
+CN2023009,Ravindu Bandara,ravindu.bandara@students.example.edu,BSc (Hons) in Computer Networks,3,3.15,Mr. K. Herath,On internship,
+MIS2022021,Sachini Gunawardena,sachini.gunawardena@students.example.edu,BSc in Management Information Systems (Special),4,3.61,Dr. P. Kumara,Active,
+MM2024003,Dinuka Rathnayake,dinuka.rathnayake@students.example.edu,BSc in Multimedia,2,3.27,Ms. S. Abeysekara,Active,
+CS2025011,Ishara Senanayake,ishara.senanayake@students.example.edu,BSc (Hons) in Computer Science,1,0.00,Dr. N. Silva,Active,
