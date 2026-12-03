@@ -62,17 +62,39 @@ def check_schedule(date: str = "today") -> str:
 # ------------------------------------------------------------
 # Tool 5 - Create a new event
 # ------------------------------------------------------------
-# What the user wrote in the last few messages (set in run_agent). The tool uses it to check that the
-# date and time came from the user: the small LLM sometimes invents a time when the user did not give one.
-recent_user_text = ""
+# The user's last 3 messages since the last event was created or cancelled (set in run_agent).
+# The tool uses them to check that the title, date and time came from the user: the small LLM sometimes
+# invents them, or reuses the details of an earlier event that the user already declined.
+event_messages = []
 DATE_WORDS = re.compile(r"(?i)\b(today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
                         r"jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|"
                         r"july|august|september|october|november|december)\b|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}/\d{1,2}")
-TIME_WORDS = re.compile(r"(?i)\b\d{1,2}(:\d{2})?\s*(am|pm)\b|\b\d{1,2}[:.]\d{2}\b|\bat \d{1,2}\b|\b(noon|midday|midnight)\b")
+TIME_WORDS = re.compile(r"(?i)\b\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)\b|\b\d{1,2}[:.]\d{2}\b|\b(?:noon|midday|midnight)\b"
+                        r"|\bat \d{1,2}\b(?![:.]\d)")
+GENERIC_WORDS = {"a", "an", "the", "new", "my", "me", "for", "event", "calendar", "google"}
 
 # An event that is still missing some details. The details the user already gave are kept here, because
 # the small LLM often leaves them out when it calls the tool again (for example the title, after "At 10am").
 pending_event = {}
+
+
+def same_time(text):
+    """The time in the LLM's argument, or None if it is not a time."""
+    try:
+        return parse_time(text)
+    except ValueError:
+        return None
+
+
+def user_times(text):
+    """The times the user wrote, for example {03:00, 03:30} for 'from 3am to 3:30am'."""
+    return {same_time(match.group(0).lower().removeprefix("at ")) for match in TIME_WORDS.finditer(text)} - {None}
+
+
+def title_from_user(title, text):
+    """True if the title uses the user's own words (not only 'event' or 'new')."""
+    title_words = set(re.findall(r"[a-z0-9]+", title.lower())) - GENERIC_WORDS
+    return bool(title_words & set(re.findall(r"[a-z0-9]+", text.lower())))
 
 
 @tool
@@ -82,14 +104,18 @@ def create_calendar_event(title: str = "", date: str = "", start_time: str = "",
     Use this tool when the user asks to create, add or schedule an event.
     date: 'today', 'tomorrow', a weekday such as 'Friday', or a date such as '2026-12-05'.
     start_time and end_time: for example '14:00' or '2pm'. If end_time is empty, the event lasts 1 hour."""
-    # Only use details the user really gave (not details the LLM made up),
+    # Only use details the user really gave (not details the LLM made up or took from an earlier event),
     # and fill in details the user gave earlier for the same unfinished event
-    title = title.strip() or pending_event.get("title", "")
-    if not date.strip() or not DATE_WORDS.search(recent_user_text):
+    text = " ".join(event_messages)
+    times = user_times(text)
+    if not title.strip() or not title_from_user(title, text):
+        title = pending_event.get("title", "")
+    if not date.strip() or not DATE_WORDS.search(text):
         date = pending_event.get("date", "")
-    if not start_time.strip() or not TIME_WORDS.search(recent_user_text):
+    if not start_time.strip() or same_time(start_time) not in times:
         start_time = pending_event.get("start_time", "")
-    end_time = end_time.strip() or pending_event.get("end_time", "")
+    if not end_time.strip() or same_time(end_time) not in times:
+        end_time = pending_event.get("end_time", "")  # no end time from the user -> 1 hour
     pending_event.update(title=title, date=date, start_time=start_time, end_time=end_time)
 
     # This is "Missing information", not an "Error", so the LLM asks a question instead of saying it failed
@@ -100,18 +126,24 @@ def create_calendar_event(title: str = "", date: str = "", start_time: str = "",
     if not start_time:
         return "Missing information: the user has not said what time the event starts. Ask the user for the start time."
 
-    # Python works out the date and time (the small LLM is not reliable at date arithmetic)
+    # Python works out the date and time (the small LLM is not reliable at date arithmetic).
+    # A date or time that is wrong is removed from pending_event, so the user is asked for a new one.
     try:
         day = parse_date(date)
+    except ValueError as error:
+        pending_event["date"] = ""
+        return f"Error: {error}"
+    try:
         start = datetime.combine(day, parse_time(start_time), tzinfo=TIMEZONE)
         end = datetime.combine(day, parse_time(end_time), tzinfo=TIMEZONE) if end_time.strip() \
             else start + timedelta(hours=1)
+        if end <= start:
+            raise ValueError("the end time must be after the start time.")
+        if start < datetime.now(TIMEZONE):
+            raise ValueError("this time has already passed, so the event was not created.")
     except ValueError as error:
+        pending_event.update(start_time="", end_time="")
         return f"Error: {error}"
-    if end <= start:
-        return "Error: the end time must be after the start time."
-    if start < datetime.now(TIMEZONE):
-        return "Error: this time has already passed, so the event was not created."
 
     # Check the calendar for events at the same time
     clashes = []
@@ -130,7 +162,9 @@ def create_calendar_event(title: str = "", date: str = "", start_time: str = "",
     for clash in clashes:
         print(f"  Warning: overlaps with {clash}")
     confirmed = input("  Create this event? (yes/no): ").strip().lower() in ("yes", "y")
-    pending_event.clear()  # this event is finished (created or cancelled)
+    # This event is finished (created or cancelled), so its details cannot be used for the next event
+    pending_event.clear()
+    event_messages.clear()
     if not confirmed:
         return "Cancelled: the user answered no when asked to confirm, so the event was NOT created. Tell the user it was cancelled."
 
@@ -162,6 +196,7 @@ Tools:
 - check_schedule: use it when the user asks about their schedule, calendar, meetings or events.
 - create_calendar_event: use it when the user asks to create, add or schedule an event. You need the title, the date and the start time. If one of them is missing, ask the user for it.
 Never answer a question about the university from your own knowledge. Always use search_university_knowledge.
+Questions about fees, accommodation or other university services: use search_university_knowledge, not the calculator.
 Facts the user tells you are saved automatically, so when the user tells you something about themselves, just reply in a friendly way.
 The earlier messages are this conversation so far. Use them for follow-up questions."""
 
@@ -176,10 +211,9 @@ short_term_memory = []
 # Agent execution loop (same as Part C, with five tools)
 # ------------------------------------------------------------
 def run_agent(question):
-    global recent_user_text
-    # The user's last 2 messages and this one (create_calendar_event checks the date and time against them)
-    earlier = [message.content for message in short_term_memory if isinstance(message, HumanMessage)][-2:]
-    recent_user_text = " ".join(earlier + [question])
+    # The user's last 3 messages since the last event (create_calendar_event checks its details against them)
+    event_messages.append(question)
+    del event_messages[:-3]
 
     # 1. Long-term memory: save any new facts the user told us
     print(f"\n[MEMORY] {remember_facts(question)}")

@@ -73,7 +73,8 @@ def run_agent(question):
         SystemMessage(content="""You are a helpful assistant.
 When the user asks you to calculate anything, you MUST call the open_calculator tool.
 Never calculate the answer yourself.
-Pass the complete expression to the tool."""),
+Pass the complete expression to the tool.
+If the tool result starts with "Error", tell the user the calculation failed and why."""),
         HumanMessage(content=question),
     ]
 

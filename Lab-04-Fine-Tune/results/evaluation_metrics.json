@@ -5,11 +5,16 @@
   "gpu_vram_gb": 0.0,
   "train_examples": 30,
   "unseen_test_examples": 5,
-  "epochs": 6,
-  "final_train_loss": 1.8653,
-  "train_runtime_sec": 136.39,
+  "epochs": 30,
+  "learning_rate": 0.001,
+  "optimizer_steps": 90,
+  "avg_train_loss": 0.3834,
+  "final_step_loss": 0.002,
+  "train_runtime_sec": 642.14,
   "unseen_original_bleu": 3.9,
-  "unseen_finetuned_bleu": 8.91,
+  "unseen_finetuned_bleu": 22.64,
+  "seen_original_bleu": 4.53,
+  "seen_finetuned_bleu": 100.0,
   "overall_original_bleu": 4.14,
-  "overall_finetuned_bleu": 8.6
+  "overall_finetuned_bleu": 48.35
 }

@@ -204,9 +204,9 @@ The lab sheet asks for an API key, but a Google API key can only read public dat
 
 ### 5.2 How the Calendar Tools Work
 
-1. **Python works out dates and times, not the LLM.** The LLM only copies the user's words into the tool (`'today'`, `'Thursday'`, `'2026-12-03'`, `'3am'`). `parse_date()` and `parse_time()` turn them into real dates and times in the `Asia/Colombo` time zone. The system prompt also gives the LLM today's date and time.
-2. **Details must come from the user.** The tool checks that the user's last messages really contain a date and a time. If not, it does not create anything and returns *"Missing information: ... Ask the user for the start time."* This stops the LLM from inventing a time.
-3. **Unfinished events are remembered.** When an event is missing a detail, the details the user already gave (for example the title) are kept in `pending_event` and used when the user answers, because the small LLM often left them out of its second tool call. `pending_event` is cleared when the event is created or cancelled.
+1. **Python works out dates and times, not the LLM.** The LLM passes the date and time as the user wrote them or in a simple form (`'today'`, `'Thursday'`, `'2026-12-03'`, `'03:00'`). `parse_date()` and `parse_time()` turn them into real dates and times in the `Asia/Colombo` time zone. The system prompt also gives the LLM today's date and time.
+2. **Details must come from the user.** The tool checks the LLM's arguments against the user's last 3 messages: the title must use the user's own words (not only "event"), the messages must contain a date, and the start time must be a time the user really wrote (`3am` and `03:00` count as the same). If a detail is missing, it does not create anything and returns *"Missing information: ... Ask the user for the start time."* This stops the LLM from inventing details. The messages are cleared when an event is created or cancelled, so the details of an earlier event cannot be used again.
+3. **Unfinished events are remembered.** When an event is missing a detail, the details the user already gave (for example the title) are kept in `pending_event` and used when the user answers, because the small LLM often left them out of its second tool call. `pending_event` is cleared when the event is created or cancelled. A date or time that was rejected (for example a time that has already passed) is removed from it, so the user is asked for a new one.
 4. **Checks before creating.** The end time must be after the start time, the event cannot be in the past, and events at the same time are shown as a warning.
 5. **The user confirms.** The event details are shown and the event is only created if the user types `yes` (output from the fake-calendar test in section 9.8):
 
@@ -344,7 +344,7 @@ To make the memory agent forget everything, close it and delete the `memory` fol
 ### 9.1 Calculator Agent
 
 ```text
-CALCULATOR AGENT
+CALCULATOR AI AGENT
 Type 'exit' to close the program.
 
 You: perform 7*4
@@ -356,7 +356,7 @@ You: perform 7*4
 [SUCCESS] Expression entered into Calculator.
 [TOOL RESULT] Entered 7*4 into Windows Calculator. The answer is 28.
 
-Agent: The result of 7*4 is 28.
+Agent: The result of the calculation 7*4 is 28.
 
 You: Calculate 25 x 4
 
@@ -367,7 +367,7 @@ You: Calculate 25 x 4
 [SUCCESS] Expression entered into Calculator.
 [TOOL RESULT] Entered 25*4 into Windows Calculator. The answer is 100.
 
-Agent: The result of 25 x 4 is 100.
+Agent: The result of the calculation 25 x 4 is 100.
 ```
 
 ![Calculator opened and calculated 7 x 4 automatically](./screenshots/01-part-a-calculator-result.png)
@@ -461,7 +461,7 @@ Both programs were also tested with inputs that could cause errors. Neither prog
 
 | Agent | Input | What happened |
 |---|---|---|
-| Calculator | What is 10 divided by 0? | Tool returned `Error: division by zero`; Calculator was not opened |
+| Calculator | What is 10 divided by 0? | Tool returned `Error: division by zero`; Calculator was not opened; "The calculation failed because division by zero is undefined." |
 | Calculator / Multi-tool | Empty line | Ignored, the program waits for the next question |
 | Multi-tool | Find all PDF files in `C:\Folder-That-Does-Not-Exist` | "I was unable to find any PDF files in the specified folder. The folder does not exist on the system." |
 | Multi-tool | Create test.txt a second time | File was not overwritten; "The action failed because the file already exists." |
@@ -940,7 +940,7 @@ Agent: I'm not sure which degree programme you're studying. Could you please tel
 
 ### 9.8 Calendar Agent - Tests with a Fake Calendar
 
-Before using the real Google Calendar, the agent was tested with a **fake calendar**: `get_events`, `insert_event` and the `yes/no` question were replaced in the test, so the tool choice, the dates and times, and the confirmation step could be checked without changing a real calendar. The tests ran on Thursday, 03 December 2026 at 01:10 (Sri Lanka time), and every event in them is on that day before 04:00. The fake calendar had an online lecture (02:00-02:30) and a team meeting (03:00-03:30).
+Before using the real Google Calendar, the agent was tested with a **fake calendar**: `get_events`, `insert_event` and the `yes/no` question were replaced in the test, so the tool choice, the dates and times, and the confirmation step could be checked without changing a real calendar. The tests use Thursday, 03 December 2026 at 01:10 (Sri Lanka time) as the current time (after the last fixes they were re-run with the clock fixed at this time), and every event in them is on that day before 04:00. The fake calendar had an online lecture (02:00-02:30) and a team meeting (03:00-03:30).
 
 | Test | User message | Expected | Result |
 |---|---|---|---|
@@ -951,7 +951,7 @@ Before using the real Google Calendar, the agent was tested with a **fake calend
 | Create | Schedule a study group meeting today from 3am to 3:30am | 03:00-03:30, overlap warning | Passed |
 | Create | Add an event called AI revision on 2026-12-03 at 2:30am | 02:30-03:30 (1 hour by default) | Passed |
 | Create | Create an event called Gym today at 2:45am, user answers **no** | Not created, agent says it was cancelled | Passed: *"I've cancelled the event creation."* |
-| Missing details | Create an event for me | Nothing created, agent asks for details | Passed: the LLM invented a title and a time, the tool refused them, and the agent asked for the date |
+| Missing details | Create an event for me | Nothing created, agent asks for details | Passed: the LLM invented a title (`Event`), a date and a time (`14:00`). The tool refused all three because the user had not written them, and the agent asked for the title |
 | Missing details | "Schedule a meeting with my supervisor today", then "At 2:15am" | Ask for the time, then create at 02:15 | Passed: asked for the start time, then created "Meeting with Supervisor" at 02:15 |
 | Part C questions | Calculate 25 x 4 / What is my name? / How many years is the Computer Science degree? | Calculator / memory / RAG | Passed (3/3) |
 | Part C questions | What is the monthly hostel fee? | RAG, says it is not in the handbook | Passed |
@@ -965,6 +965,10 @@ Before using the real Google Calendar, the agent was tested with a **fake calend
 | After the user answered no, the agent gave the wrong reason (*"I need to know the date"*) | The tool result says *"Cancelled: the user answered no ... Tell the user it was cancelled."* |
 | When a detail was missing, the agent said *"the action failed"* instead of asking a question | Missing details are returned as *"Missing information: ... Ask the user ..."* instead of `Error:` |
 | After "At 2:15am", the LLM called the tool again without the title, so the event was never created | The details already given are kept in `pending_event` and filled in |
+| The user declined "Gym today at 10:30am", then typed "Create an event for me", and the agent offered Gym at 10:30 again. The check only looked for *any* date and time in the user's last messages, so the declined request passed it | The start time must be a time the user wrote, the title must use the user's words, and the user's messages are cleared when an event is created or cancelled |
+| After "Gym today at 2:30am" failed because the time had passed, the next request reused 02:30 from `pending_event` and failed again | A rejected date or time is removed from `pending_event` |
+
+The last two problems were found by a dry run of the screenshot conversation (section 9.9) with the fake calendar, because each test above starts a new conversation.
 
 ### 9.9 Calendar Agent - Real Google Calendar
 
@@ -1060,7 +1064,7 @@ Agent: The Gym event was cancelled.
 - **Tool selection worked well.** At temperature 0, `llama3.2:3b` chose the correct tool for all six test queries. It also turned "25 x 4" into the expression `25*4` by itself.
 - **The answer comes from the tool, not the LLM.** The system prompt tells the LLM never to calculate by itself, so the number in the answer is the one the calculator tool returned.
 - **The LLM sometimes changed the folder path.** In early runs of test 4, the LLM "corrected" the folder name `assingments` (how the folder is actually spelled) to `assessments`, so the folder could not be found. Small models can change paths that look like spelling mistakes, even when told to copy them exactly. Adding the rule *"Never correct the spelling of a folder path, even if a word looks misspelled"* to the system prompt fixed this: in 10 repeated tries the path was copied exactly 10/10 times (9/10 before the rule), and test 4 passed in the final run.
-- **The LLM sometimes said an action worked when it had failed.** When asked to create `test.txt` a second time, the tool refused to overwrite it, but the LLM answered *"The file test.txt was created in the specified location"*. To fix this, every failure message from the tools now starts with `Error:`, and the system prompt tells the LLM to report these as failures. After the change, the LLM reported the failure correctly in every test.
+- **The LLM sometimes said an action worked when it had failed.** When asked to create `test.txt` a second time, the tool refused to overwrite it, but the LLM answered *"The file test.txt was created in the specified location"*. To fix this, every failure message from the tools now starts with `Error:`, and the system prompt tells the LLM to report these as failures. After the change, the LLM reported the failure correctly in every test. The calculator agent had the same problem: for "What is 10 divided by 0?" it answered *"The result of the expression "10/0" is "Error: division by zero""*. With the same rule in its system prompt, it answers *"The calculation failed because division by zero is undefined."*
 - **The wording of the final answer changes between runs.** The tool calls were the same every time, but the LLM's sentences varied; once it just asked *"What would you like to do next?"* instead of confirming that the file was created. The tool result lines (`[TOOL RESULT]`) are therefore the reliable evidence of what the agent actually did.
 - **Windows 11 Notepad reopens old tabs.** When Notepad starts, it can restore previously open files. The Notepad tool therefore opens a new tab (Ctrl+N) and only types when the active window is a new `Untitled - Notepad` page, so the text is never typed into an existing file.
 - **Window titles need an exact match.** Searching for windows whose title *contains* "Calculator" also finds the VS Code window, because the open file is called `calculator_agent.py`. The tools therefore check the exact title of the active window before typing.
